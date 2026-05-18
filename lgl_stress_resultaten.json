@@ -1,0 +1,440 @@
+{
+  "tijdstip": "2026-04-25T17:54:36.066535",
+  "instellingen": {
+    "aantal_gebruikers": 20,
+    "waves": 3,
+    "wave_pause": 15
+  },
+  "resultaten": [
+    {
+      "wave": 1,
+      "gebruiker": 12,
+      "duur": 4.86,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 19,
+      "duur": 4.89,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 16,
+      "duur": 5.44,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 8,
+      "duur": 8.19,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 14,
+      "duur": 8.91,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 1,
+      "duur": 10.48,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 3,
+      "duur": 12.08,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 6,
+      "duur": 13.27,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 2,
+      "duur": 14.3,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 7,
+      "duur": 15.41,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 13,
+      "duur": 17.11,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 5,
+      "duur": 18.23,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 4,
+      "duur": 19.23,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 9,
+      "duur": 20.58,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 10,
+      "duur": 22.38,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 15,
+      "duur": 22.66,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 17,
+      "duur": 24.06,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 20,
+      "duur": 26.3,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 18,
+      "duur": 27.08,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 1,
+      "gebruiker": 11,
+      "duur": 28.0,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 16,
+      "duur": 3.84,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 14,
+      "duur": 4.67,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 13,
+      "duur": 5.97,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 7,
+      "duur": 8.44,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 1,
+      "duur": 9.97,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 5,
+      "duur": 10.69,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 19,
+      "duur": 12.38,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 20,
+      "duur": 13.84,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 9,
+      "duur": 14.89,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 8,
+      "duur": 16.22,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 2,
+      "duur": 17.41,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 17,
+      "duur": 18.01,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 18,
+      "duur": 20.47,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 15,
+      "duur": 21.12,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 10,
+      "duur": 22.01,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 6,
+      "duur": 24.09,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 12,
+      "duur": 24.92,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 4,
+      "duur": 25.47,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 3,
+      "duur": 27.33,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 2,
+      "gebruiker": 11,
+      "duur": 29.01,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 16,
+      "duur": 7.44,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 4,
+      "duur": 7.47,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 15,
+      "duur": 7.81,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 1,
+      "duur": 13.17,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 17,
+      "duur": 13.2,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 3,
+      "duur": 14.19,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 20,
+      "duur": 16.89,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 6,
+      "duur": 17.73,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 10,
+      "duur": 18.45,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 14,
+      "duur": 20.33,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 8,
+      "duur": 22.05,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 19,
+      "duur": 22.08,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 13,
+      "duur": 24.03,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 7,
+      "duur": 25.83,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 11,
+      "duur": 27.45,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 5,
+      "duur": 27.89,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 18,
+      "duur": 30.09,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 9,
+      "duur": 32.69,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 2,
+      "duur": 33.22,
+      "status": 200,
+      "categorie": "200"
+    },
+    {
+      "wave": 3,
+      "gebruiker": 12,
+      "duur": 33.94,
+      "status": 200,
+      "categorie": "200"
+    }
+  ],
+  "samenvatting": {
+    "totaal": 60,
+    "min": 3.84,
+    "gem": 17.84,
+    "mediaan": 17.87,
+    "max": 33.94,
+    "categorieen": {
+      "200": 60
+    }
+  }
+}

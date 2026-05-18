@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>LGL · Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #080b0f;
+  --surface:  #0f1318;
+  --border:   #1a2028;
+  --accent:   #00e5a0;
+  --blue:     #29b6f6;
+  --warn:     #ff6b35;
+  --text:     #eef1f5;
+  --muted:    #8a9bb0;
+  --mono:     'Space Mono', monospace;
+  --sans:     'DM Sans', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100dvh;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+/* ── Header ── */
+header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(8,11,15,0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: max(14px, env(safe-area-inset-top)) 16px 12px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo {
+  font-family: var(--mono);
+  font-size: 12px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--accent);
+}
+.logo em { color: var(--muted); font-style: normal; font-weight: 400; }
+.viewer-tag {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--muted); letter-spacing: 0.06em;
+}
+
+/* ── Period tabs ── */
+.tabs {
+  display: flex; gap: 0;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto; scrollbar-width: none;
+  padding: 0 16px;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  font-family: var(--mono); font-size: 11px;
+  padding: 10px 14px 9px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  text-decoration: none; white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── Main ── */
+main { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+
+/* ── Section label ── */
+.section {
+  font-family: var(--mono); font-size: 9px;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: #a0b0c3; margin-bottom: -4px;
+}
+
+/* ── KPI grid ── */
+.kpi-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
+.kpi-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 13px 12px;
+  position: relative; overflow: hidden;
+}
+.kpi-accent { position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.kpi-accent.green   { background: var(--accent); }
+.kpi-accent.blue    { background: var(--blue); }
+.kpi-accent.warn    { background: var(--warn); }
+.kpi-accent.grad    { background: linear-gradient(90deg, var(--accent), var(--blue)); }
+
+.kpi-label {
+  font-family: var(--mono); font-size: 9px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: #a0b0c3; margin-bottom: 8px;
+}
+.kpi-value {
+  font-family: var(--mono); font-size: 30px; font-weight: 700;
+  line-height: 1; color: #ffffff;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.kpi-value.md { font-size: 22px; }
+.kpi-value.sm { font-size: 18px; }
+.kpi-sub { font-size: 11px; color: #7a8fa8; margin-top: 6px; }
+
+/* ── Bar chart ── */
+.chart {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 14px 10px;
+}
+.chart-title {
+  font-family: var(--mono); font-size: 9px;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: #a0b0c3; margin-bottom: 12px;
+}
+.bars {
+  display: flex; align-items: flex-end;
+  gap: 3px; height: 72px;
+}
+.bar-col {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 5px; height: 100%; justify-content: flex-end;
+}
+.bar-fill {
+  width: 100%; border-radius: 2px 2px 0 0; min-height: 2px;
+  background: var(--accent); opacity: 0.7;
+}
+.bar-day {
+  font-family: var(--mono); font-size: 8px; color: #8a9bb0;
+}
+.no-data {
+  height: 72px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 10px; color: var(--muted);
+}
+
+/* ── Table card ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden;
+}
+.card-title {
+  font-family: var(--mono); font-size: 9px;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: #a0b0c3;
+  padding: 11px 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.row:last-child { border-bottom: none; }
+.row-key { font-family: var(--mono); font-size: 11px; color: #8a9bb0; }
+.row-val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: #ffffff; }
+.row-val.green { color: var(--accent); }
+.row-val.warn  { color: var(--warn); }
+.empty-row {
+  padding: 16px 14px;
+  font-family: var(--mono); font-size: 10px; color: var(--muted);
+  text-align: center;
+}
+
+/* ── API meters ── */
+.meter { margin-bottom: 14px; }
+.meter:last-child { margin-bottom: 0; }
+.meter-head {
+  display: flex; justify-content: space-between;
+  font-family: var(--mono); font-size: 10px;
+  color: #8a9bb0; margin-bottom: 7px;
+}
+.meter-head span:last-child { color: #ffffff; }
+.meter-track {
+  height: 5px; background: var(--border);
+  border-radius: 3px; overflow: hidden;
+}
+.meter-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 0.6s ease;
+}
+.meter-fill.green { background: var(--accent); }
+.meter-fill.blue  { background: var(--blue); }
+.meter-note {
+  font-size: 10px; color: var(--muted); margin-top: 5px;
+}
+
+
+/* ── Security ── */
+.badge {
+  display: inline-block;
+  font-family: var(--mono); font-size: 9px;
+  padding: 2px 7px; border-radius: 4px;
+  font-weight: 700; letter-spacing: 0.06em;
+}
+.badge.danger { background: rgba(255,107,53,0.18); color: var(--warn); }
+.badge.ok     { background: rgba(0,229,160,0.12);  color: var(--accent); }
+.badge.muted  { background: rgba(138,155,176,0.12); color: var(--muted); }
+
+.ip-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono); font-size: 11px;
+}
+.ip-row:last-child { border-bottom: none; }
+.ip-addr { color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ip-cnt  { color: var(--warn); font-weight: 700; text-align: right; }
+.ip-time { color: var(--muted); font-size: 10px; text-align: right; white-space: nowrap; }
+
+.volume-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 0;
+}
+.vol-cell {
+  padding: 12px 10px;
+  border-right: 1px solid var(--border);
+  text-align: center;
+}
+.vol-cell:last-child { border-right: none; }
+.vol-label { font-family: var(--mono); font-size: 9px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.1em; }
+.vol-value { font-family: var(--mono); font-size: 26px; font-weight: 700; color: #fff; line-height: 1; }
+.vol-value.danger { color: var(--warn); }
+
+/* ── Footer ── */
+.footer {
+  text-align: center;
+  font-family: var(--mono); font-size: 10px;
+  color: var(--muted); padding: 4px 0 8px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">LGL <em>/ dashboard</em></div>
+  <div class="viewer-tag">{{ viewer }}</div>
+</header>
+
+<nav class="tabs">
+  <a href="?days=1&token={{ token }}"  class="tab {% if days == 1  %}active{% endif %}">Vandaag</a>
+  <a href="?days=7&token={{ token }}"  class="tab {% if days == 7  %}active{% endif %}">7 dagen</a>
+  <a href="?days=14&token={{ token }}" class="tab {% if days == 14 %}active{% endif %}">14 dagen</a>
+  <a href="?days=30&token={{ token }}" class="tab {% if days == 30 %}active{% endif %}">30 dagen</a>
+</nav>
+
+<main>
+
+  <!-- ── Activiteit ── -->
+  <div class="section">Activiteit</div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-accent green"></div>
+      <div class="kpi-label">Routes</div>
+      <div class="kpi-value">{{ metrics.routes_total }}</div>
+      <div class="kpi-sub">{{ days }}d totaal</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent blue"></div>
+      <div class="kpi-label">Gebruikers</div>
+      <div class="kpi-value">{{ metrics.actieve_gebruikers }}</div>
+      <div class="kpi-sub">uniek actief</div>
+    </div>
+  </div>
+
+  <!-- Routes per dag grafiek -->
+  <div class="chart">
+    <div class="chart-title">Routes per dag</div>
+    {% if metrics.routes_per_dag %}
+      {% set max_count = metrics.routes_per_dag | map(attribute='count') | max %}
+      <div class="bars">
+        {% for item in metrics.routes_per_dag %}
+          {% set pct = (item.count / max_count * 100) if max_count > 0 else 0 %}
+          <div class="bar-col">
+            <div class="bar-fill" style="height: {{ pct }}%"></div>
+            <div class="bar-day">{{ item.dag[5:] }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="no-data">Geen data</div>
+    {% endif %}
+  </div>
+
+  <!-- ── Betalingen ── -->
+  <div class="section">Betalingen</div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-accent grad"></div>
+      <div class="kpi-label">Omzet</div>
+      <div class="kpi-value md">€{{ "%.2f"|format(metrics.omzet_totaal) }}</div>
+      <div class="kpi-sub">{{ metrics.betalingen_aantal }} transacties</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent green"></div>
+      <div class="kpi-label">Gem / tx</div>
+      <div class="kpi-value md">
+        {% if metrics.betalingen_aantal > 0 %}
+          €{{ "%.2f"|format(metrics.omzet_totaal / metrics.betalingen_aantal) }}
+        {% else %}—{% endif %}
+      </div>
+      <div class="kpi-sub">excl. Mollie fees</div>
+    </div>
+  </div>
+
+  {% if metrics.betalingen %}
+  <div class="card">
+    <div class="card-title">Per tier</div>
+    {% for r in metrics.betalingen %}
+    <div class="row">
+      <span class="row-key">{{ products[r.tier].naam if products is defined and r.tier in products else r.tier | replace('tier', 'Tier ') }}</span>
+      <span class="row-val green">{{ r.cnt }}× · €{{ "%.2f"|format(r.omzet) }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ── Fouten ── -->
+  <div class="section">Fouten</div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-accent warn"></div>
+      <div class="kpi-label">Errors</div>
+      <div class="kpi-value {% if metrics.fouten_totaal > 10 %}warn{% endif %}">
+        {{ metrics.fouten_totaal }}
+      </div>
+      <div class="kpi-sub">afgelopen {{ days }}d</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent green"></div>
+      <div class="kpi-label">Routes OK</div>
+      {% set ok = metrics.routes_total - metrics.fouten_totaal %}
+      <div class="kpi-value">{{ [ok, 0] | max }}</div>
+      <div class="kpi-sub">succesvol</div>
+    </div>
+  </div>
+
+  {% if metrics.fouten %}
+  <div class="card">
+    <div class="card-title">Error types</div>
+    {% for r in metrics.fouten %}
+    <div class="row">
+      <span class="row-key">{{ r.error_type or 'unknown' }}</span>
+      <span class="row-val {% if r.cnt > 5 %}warn{% endif %}">{{ r.cnt }}×</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card">
+    <div class="empty-row">Geen errors gelogd in deze periode</div>
+  </div>
+  {% endif %}
+
+  <!-- ── API gebruik ── -->
+  <div class="section">API gebruik</div>
+
+  <div class="card" style="padding: 14px;">
+    <div class="meter">
+      <div class="meter-head">
+        <span>HERE API · {{ days }}d</span>
+        <span>{{ metrics.here_calls }} calls</span>
+      </div>
+      <div class="meter-track">
+        {% set here_pct = [metrics.here_maand_schatting / 30000 * 100, 100] | min %}
+        <div class="meter-fill blue" style="width: {{ here_pct }}%"></div>
+      </div>
+      <div class="meter-note">
+        ~{{ metrics.here_maand_schatting }} calls/mnd · gratis t/m 30K
+        {% if metrics.here_maand_schatting > 27000 %}
+          ⚠️ nadert limiet
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="meter">
+      <div class="meter-head">
+        <span>Mistral AI · {{ days }}d</span>
+        <span>{{ metrics.mistral_calls }} calls</span>
+      </div>
+      <div class="meter-track">
+        {% set mistral_pct = [metrics.mistral_maand_schatting / 1000 * 100, 100] | min %}
+        <div class="meter-fill green" style="width: {{ [mistral_pct, 100] | min }}%"></div>
+      </div>
+      <div class="meter-note">~{{ metrics.mistral_maand_schatting }} calls/mnd (schatting)</div>
+    </div>
+  </div>
+
+
+  <!-- ── Lifetime ── -->
+  <div class="section">Lifetime</div>
+  <div class="kpi-grid three">
+    <div class="kpi">
+      <div class="kpi-accent green"></div>
+      <div class="kpi-label">Routes</div>
+      <div class="kpi-value md">{{ metrics.routes_lifetime }}</div>
+      <div class="kpi-sub">alle tijd</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent blue"></div>
+      <div class="kpi-label">Mistral tokens</div>
+      <div class="kpi-value sm">
+        {{ "{:,}".format(metrics.mistral_tokens_lifetime).replace(",", ".") }}
+      </div>
+      <div class="kpi-sub">alle tijd</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent green"></div>
+      <div class="kpi-label">HERE calls ~</div>
+      <div class="kpi-value sm">
+        {{ "{:,}".format(metrics.here_calls_lifetime).replace(",", ".") }}
+      </div>
+      <div class="kpi-sub">schatting alle tijd</div>
+    </div>
+  </div>
+
+  <!-- ── Gebruikers ── -->
+  <div class="section">Gebruikers</div>
+  <div class="kpi-grid three">
+    <div class="kpi">
+      <div class="kpi-accent green"></div>
+      <div class="kpi-label">Accounts</div>
+      <div class="kpi-value md">{{ metrics.accounts_totaal }}</div>
+      <div class="kpi-sub">alle tijd</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent blue"></div>
+      <div class="kpi-label">Betalend</div>
+      <div class="kpi-value md">{{ metrics.accounts_betalend }}</div>
+      <div class="kpi-sub">ooit gekocht</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent grad"></div>
+      <div class="kpi-label">Conversie</div>
+      <div class="kpi-value md">{{ metrics.conversie_pct }}%</div>
+      <div class="kpi-sub">registratie → koop</div>
+    </div>
+  </div>
+
+  <!-- ── Historisch (alleen zichtbaar bij days > 2) ── -->
+  {% if metrics.bron == 'historisch' %}
+
+  <!-- Groei per week -->
+  {% if metrics.groei_per_week %}
+  <div class="section">Groei per week</div>
+  <div class="card">
+    <div class="card-title">Routes · Gebruikers · Omzet</div>
+    {% for w in metrics.groei_per_week %}
+    <div class="row">
+      <span class="row-key">{{ w.week_start }}</span>
+      <span class="row-val" style="display:flex;gap:12px;font-size:11px;">
+        <span style="color:var(--accent)">{{ w.routes }}r</span>
+        <span style="color:var(--blue)">{{ w.users }}u</span>
+        <span>€{{ "%.2f"|format(w.omzet) }}</span>
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Top steden & thema's -->
+  <div class="kpi-grid">
+    {% if metrics.top_steden %}
+    <div class="card">
+      <div class="card-title">Top steden</div>
+      {% for r in metrics.top_steden %}
+      <div class="row">
+        <span class="row-key">{{ r.stad }}</span>
+        <span class="row-val" style="color:var(--accent)">{{ r.dagen }}d</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if metrics.top_themas %}
+    <div class="card">
+      <div class="card-title">Top thema's</div>
+      {% for r in metrics.top_themas %}
+      <div class="row">
+        <span class="row-key">{{ r.thema }}</span>
+        <span class="row-val" style="color:var(--accent)">{{ r.dagen }}d</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Taalverdeling -->
+  <div class="section">Taal & transport</div>
+  <div class="kpi-grid three">
+    <div class="kpi">
+      <div class="kpi-accent green"></div>
+      <div class="kpi-label">🇳🇱 NL</div>
+      <div class="kpi-value md">{{ metrics.routes_nl }}</div>
+      <div class="kpi-sub">routes</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent blue"></div>
+      <div class="kpi-label">🇬🇧 EN</div>
+      <div class="kpi-value md">{{ metrics.routes_en }}</div>
+      <div class="kpi-sub">routes</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent warn"></div>
+      <div class="kpi-label">🇩🇪 DE</div>
+      <div class="kpi-value md">{{ metrics.routes_de }}</div>
+      <div class="kpi-sub">routes</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-accent green"></div>
+      <div class="kpi-label">🚶 Wandelen</div>
+      <div class="kpi-value md">{{ metrics.routes_wandelen }}</div>
+      <div class="kpi-sub">routes</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent blue"></div>
+      <div class="kpi-label">🚴 Fietsen</div>
+      <div class="kpi-value md">{{ metrics.routes_fietsen }}</div>
+      <div class="kpi-sub">routes</div>
+    </div>
+  </div>
+
+  <!-- Technisch historisch -->
+  <div class="section">Technisch</div>
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-accent warn"></div>
+      <div class="kpi-label">Foutrate</div>
+      <div class="kpi-value md {% if metrics.fout_percentage > 5 %}warn{% endif %}">{{ metrics.fout_percentage }}%</div>
+      <div class="kpi-sub">{{ metrics.fouten_totaal }} fouten</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent green"></div>
+      <div class="kpi-label">Gem. tijd</div>
+      <div class="kpi-value md">{{ metrics.gem_generatietijd }}s</div>
+      <div class="kpi-sub">generatietijd</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-accent blue"></div>
+      <div class="kpi-label">Mistral tokens</div>
+      <div class="kpi-value sm">{{ "{:,}".format(metrics.mistral_tokens | int).replace(",", ".") }}</div>
+      <div class="kpi-sub">totaal {{ days }}d</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent green"></div>
+      <div class="kpi-label">Gem. duur</div>
+      <div class="kpi-value md">{{ metrics.gem_duur_min }}m</div>
+      <div class="kpi-sub">gevraagde routeduur</div>
+    </div>
+  </div>
+
+  {% endif %}
+  <!-- ── Einde historisch blok ── -->
+
+  <!-- ── Beveiliging ── -->
+  <div class="section">Beveiliging</div>
+
+  <!-- Volume tijdvensters -->
+  <div class="card">
+    <div class="card-title">Login-aanvragen — recent volume</div>
+    <div class="volume-grid">
+      <div class="vol-cell">
+        <div class="vol-label">5 min</div>
+        <div class="vol-value {% if metrics.security.last_5min > 5 %}danger{% endif %}">
+          {{ metrics.security.last_5min }}
+        </div>
+      </div>
+      <div class="vol-cell">
+        <div class="vol-label">15 min</div>
+        <div class="vol-value {% if metrics.security.last_15min > 10 %}danger{% endif %}">
+          {{ metrics.security.last_15min }}
+        </div>
+      </div>
+      <div class="vol-cell">
+        <div class="vol-label">60 min</div>
+        <div class="vol-value {% if metrics.security.last_60min > 20 %}danger{% endif %}">
+          {{ metrics.security.last_60min }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-accent warn"></div>
+      <div class="kpi-label">Geblokkeerde subnets</div>
+      <div class="kpi-value md {% if metrics.security.geblokkeerde_subnets > 0 %}warn{% endif %}">
+        {{ metrics.security.geblokkeerde_subnets }}
+      </div>
+      <div class="kpi-sub">actief op dit moment</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent warn"></div>
+      <div class="kpi-label">Honeypot hits</div>
+      <div class="kpi-value md {% if metrics.security.honeypot_hits > 0 %}warn{% endif %}">
+        {{ metrics.security.honeypot_hits }}
+      </div>
+      <div class="kpi-sub">vandaag geblokkeerd</div>
+    </div>
+  </div>
+
+  <!-- Top IPs vandaag -->
+  {% if metrics.security.top_ips %}
+  <div class="card">
+    <div class="card-title">Top IP-adressen &middot; login-aanvragen vandaag</div>
+    {% for r in metrics.security.top_ips %}
+    <div class="ip-row">
+      <span class="ip-addr">
+        {{ r.ip_address }}
+        {% if r.geblokkeerd %}
+          <span class="badge danger">geblokkeerd</span>
+        {% elif r.aantal > 3 %}
+          <span class="badge danger">verdacht</span>
+        {% else %}
+          <span class="badge muted">normaal</span>
+        {% endif %}
+      </span>
+      <span class="ip-cnt">{{ r.aantal }}&times;</span>
+      <span class="ip-time">{{ r.laatste }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card">
+    <div class="empty-row">Geen login-aanvragen vandaag</div>
+  </div>
+  {% endif %}
+
+  <!-- Actieve subnet-blokkeringen -->
+  {% if metrics.security.blocked_subnet_list %}
+  <div class="card">
+    <div class="card-title">Actieve subnet-blokkeringen</div>
+    {% for r in metrics.security.blocked_subnet_list %}
+    <div class="ip-row">
+      <span class="ip-addr">{{ r.subnet }}</span>
+      <span class="ip-cnt">
+        <span class="badge danger">{{ r.reden | truncate(28, True, '…') }}</span>
+      </span>
+      <span class="ip-time">tot {{ r.geblokkeerd_tot }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+
+</main>
+
+<div class="footer">{{ now }}</div>
+
+</body>
+</html>

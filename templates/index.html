@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Let's Get Lost</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=23">
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#000000">
+    <link rel="apple-touch-icon" href="/static/icons/lgl_icon-192.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Let's Get Lost">
+    <style>
+        /* ── Autocomplete dropdown ── */
+        .location-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .btn-locate {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            font-size: 1.1rem;
+            line-height: 1;
+            z-index: 2;
+        }
+
+        .location-wrap #start_location {
+            padding-left: 3rem;
+        }
+
+        .autocomplete-dropdown {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.10);
+            z-index: 200;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .autocomplete-dropdown.open {
+            display: block;
+        }
+
+        .autocomplete-item {
+            padding: 11px 15px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            border-bottom: 1px solid #f2f2f2;
+            line-height: 1.35;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+
+        .autocomplete-item:hover,
+        .autocomplete-item.active {
+            background: #f5f8ff;
+        }
+
+        .autocomplete-item .ac-icon {
+            flex-shrink: 0;
+            font-size: 1rem;
+            margin-top: 1px;
+        }
+
+        .autocomplete-item .ac-main {
+            font-weight: 500;
+            color: var(--ink, #1a1a1a);
+        }
+
+        .autocomplete-item .ac-sub {
+            font-size: 0.78rem;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        /* ── Route restore toast ── */
+        #restore-toast {
+            display: none;
+            position: fixed;
+            top: 12rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9998;
+            background: #1a1a2e;
+            color: #fff;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.85rem;
+            padding: 0.6rem 1.2rem;
+            border-radius: 99px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+            white-space: nowrap;
+            pointer-events: none;
+        }
+        #restore-toast.actief {
+            display: block;
+        }
+
+        /* ── Route-genereer overlay ── */
+        #route-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(10, 10, 20, 0.75);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        #route-overlay.actief {
+            display: flex;
+        }
+        .route-overlay__spinner {
+            width: 2.5rem;
+            height: 2.5rem;
+            border: 3px solid rgba(91, 141, 239, 0.3);
+            border-top-color: #5B8DEF;
+            border-radius: 50%;
+            animation: route-spin 0.8s linear infinite;
+        }
+        @keyframes route-spin {
+            to { transform: rotate(360deg); }
+        }
+        .route-overlay__tekst {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #fff;
+            letter-spacing: 0.02em;
+        }
+        .route-overlay__sub {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 0.04em;
+        }
+        .btn-limiet {
+            font-size: 0.78rem;
+            opacity: 0.6;
+            font-weight: 400;
+            letter-spacing: 0;
+            text-transform: none;
+            transition: opacity 0.4s ease, color 0.4s ease;
+        }
+        .btn-limiet.vrijgekomen {
+            opacity: 1;
+            color: #4caf83;
+            animation: limiet-pulse 1s ease-out;
+        }
+        @keyframes limiet-pulse {
+            0%   { text-shadow: 0 0 0px #4caf83; }
+            40%  { text-shadow: 0 0 8px #4caf83; }
+            100% { text-shadow: 0 0 0px #4caf83; }
+        }
+    </style>
+</head>
+<body data-page-title="title_home">
+
+<!-- ═══ ROUTE RESTORE TOAST ═══════════════════════════════════════════════ -->
+<div id="restore-toast"></div>
+
+<!-- ═══ ROUTE GENEREER OVERLAY ════════════════════════════════════════════ -->
+<div id="route-overlay" role="status" aria-live="polite">
+  <div class="route-overlay__spinner"></div>
+  <div class="route-overlay__tekst" data-i18n="overlay_route_genereren">Generating your route…</div>
+  <div class="route-overlay__sub" data-i18n="overlay_route_wacht">This may take a moment</div>
+</div>
+
+<!-- ═══ ERROR MODAL ═══════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="errorModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal-box">
+    <div class="modal-icon">⏳</div>
+    <div class="modal-title" id="modalTitle" data-i18n="modal_title">Let's Get Lost</div>
+    <p class="modal-msg" id="modalMsg" data-i18n="modal_msg_ratelimit">You've requested too many routes. Please try again in an hour.</p>
+    <button class="modal-btn" onclick="closeErrorModal()" data-i18n="modal_ok">Ok</button>
+    <a href="/betalen" class="modal-btn modal-btn--link" id="modalSubscribeBtn" style="display:none;" data-i18n="nav_subscription">Pricing →</a>
+</div>
+</div>
+
+<header class="hero hero--compact">
+    <div class="hero-bg-text">✦</div>
+
+    <nav class="hero-nav">
+        <a href="/about" class="hero-nav-link" data-i18n="nav_about">About</a>
+        <a href="/betalen" class="hero-nav-link" data-i18n="nav_subscription">Pricing</a>
+        {% if actief_plan %}
+        {% if is_tier3 %}
+        <!-- Tier3/4: klikbare badge met routes-dropdown -->
+        <div class="routes-dropdown" id="routesDropdown">
+            <button class="plan-badge plan-badge--btn" id="routesBadgeBtn"
+                    onclick="toggleRoutesDropdown()" aria-expanded="false"
+                    title="Geldig tot {{ actief_plan.geldig_tot.strftime('%d %b %H:%M') }}">
+                ✓ {{ actief_plan.naam }} <span class="routes-badge-arrow">▼</span>
+            </button>
+            <div class="routes-panel" id="routesPanel" style="display:none">
+                <div class="routes-panel-header">
+                    <span data-i18n="my_routes">Mijn routes</span>
+                </div>
+                <ul class="routes-lijst" id="routesLijst">
+                    <li class="routes-leeg" data-i18n="routes_leeg">Nog geen opgeslagen routes</li>
+                </ul>
+                <div class="routes-panel-footer">
+                    <button id="btnSaveRouteDropdown" class="routes-opslaan-btn" onclick="slaRouteOp()" style="display:none">
+                        🔖 <span data-i18n="btn_save_route">Route opslaan</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Tier1/2: gewone badge zonder dropdown -->
+            <span class="plan-badge" title="Geldig tot {{ actief_plan.geldig_tot.strftime('%d %b %H:%M') }}">
+            ✓ {{ actief_plan.naam }}
+        </span>
+        {% endif %}
+        {% endif %}
+        {% if is_tier2 and not is_tier3 %}
+        <button id="btnLoadRoute" class="hero-nav-link" onclick="laadRoute()" style="display:none;" data-i18n="btn_load_route">📂 Load route</button>
+        {% endif %}
+        <div class="lang-dropdown" id="langDropdown">
+            <button class="lang-toggle" onclick="toggleLangDropdown()">
+                <span id="langCurrent"></span> ▾
+            </button>
+           <div class="lang-menu" id="langMenu">
+                <button onclick="setLang('en')">🇬🇧 EN</button>
+                <button onclick="setLang('nl')">🇳🇱 NL</button>
+                <button onclick="setLang('de')">🇩🇪 DE</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-eyebrow" data-i18n="hero_eyebrow_home">Let's Get Lost</div>
+    <h1 data-i18n="hero_title_home">Discover your route</h1>
+    <p class="hero-sub" data-i18n="hero_sub_home">Themed routes on demand — All our content is AI generated, please be aware that there could be mistakes.</p>
+
+    <div class="hero-auth">
+    {% if logged_in %}
+        <a href="#" onclick="logout()" class="btn-auth btn-logout" style="position:relative;z-index:10;" data-i18n="nav_logout">Log out</a>
+    {% else %}
+        <a href="/login" class="btn-auth btn-login" style="position:relative;z-index:10;" data-i18n="nav_login">✦ Login</a>
+    {% endif %}
+    </div>
+</header>
+
+<main {% if not logged_in %}class="locked" {% endif %}>
+
+    <!-- ═══ FORMULIER ════════════════════════════════════════════════════ -->
+    <section>
+        <div class="section-title">
+            <h2 data-i18n="section_departure">Your departure</h2>
+            <div class="rule"></div>
+            <span class="num">01</span>
+        </div>
+
+        <div class="form-grid">
+
+            <!-- ── Login overlay (niet ingelogd) ── -->
+            <div class="locked-overlay" onclick="window.location.href='/login'">
+                <div class="locked-overlay__title" data-i18n="overlay_login_title">Sign in to get lost</div>
+                <div class="locked-overlay__sub" data-i18n="overlay_login_subtitle">Tap anywhere to sign in</div>
+            </div>
+
+            <!-- ── Startlocatie met HERE autosuggest ── -->
+            <div class="field full">
+                <label data-i18n="label_start_location">Start location</label>
+                <div class="location-wrap">
+                    <button class="btn-locate" id="btnLocate" onclick="getMyLocation()" title="Use my current location">📍</button>
+                    <input type="text" id="start_location"
+                           placeholder="e.g. Oranienburger Str. 27, Berlin"
+                           autocomplete="off" />
+                    <!-- Autocomplete dropdown -->
+                <div id="autocomplete-dropdown" class="autocomplete-dropdown"></div>
+                </div>
+                <div class="locate-hint" id="locateHint"></div>
+                <!-- Hidden coördinaten + adrescomponenten voor backend -->
+                <input type="hidden" id="start_lat" />
+                <input type="hidden" id="start_lng" />
+                <input type="hidden" id="start_city" />
+                <input type="hidden" id="start_country" />
+                <input type="hidden" id="start_postal_code" />
+            </div>
+
+            <div class="field full">
+                <label data-i18n="label_transport">Mode of transport</label>
+                <div class="transport-toggle">
+                    <input class="transport-radio" type="radio" name="transport" id="t_foot" value="pedestrian" checked>
+                    <label for="t_foot" data-i18n="transport_walk">🚶 Walking</label>
+                    <input class="transport-radio" type="radio" name="transport" id="t_bike" value="bicycle">
+                    <label for="t_bike" data-i18n="transport_bike">🚲 Cycling</label>
+                </div>
+            </div>
+
+            <div class="field full">
+                <div class="slider-wrap">
+                    <div class="slider-header">
+                        <label data-i18n="label_duration">Desired travel time</label>
+                        <div class="slider-val"><span id="durVal">60</span> <span>min</span></div>
+                    </div>
+                    <div class="slider-track-wrap">
+                        <input type="range" id="target_duration_min" min="30" max="180" step="15" value="60"
+                            oninput="onSliderInput(this)">
+                    </div>
+                    <div class="slider-bounds">
+                        <span id="sliderMin">30 min</span>
+                        <span id="sliderMax">180 min</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field full">
+                <label data-i18n="label_theme">Mood &amp; theme</label>
+                <div class="mood-grid">
+                    <input class="mood-pill" type="radio" name="theme" id="th1" value="History" checked>
+                    <label for="th1" data-i18n="theme_history">📜 History</label>
+                    <input class="mood-pill" type="radio" name="theme" id="th2" value="Art Culture">
+                    <label for="th2" data-i18n="theme_art">🎭 Art &amp; Culture</label>
+                    <input class="mood-pill" type="radio" name="theme" id="th3" value="Special Monuments">
+                    <label for="th3" data-i18n="theme_monuments">🏛️ Monuments</label>
+                    <input class="mood-pill" type="radio" name="theme" id="th4" value="Touristic Vibes">
+                    <label for="th4" data-i18n="theme_touristic">📸 Touristic</label>
+                    <input class="mood-pill" type="radio" name="theme" id="th5" value="Local Vibes">
+                    <label for="th5" data-i18n="theme_local">☕ Local Vibes</label>
+                    <input class="mood-pill" type="radio" name="theme" id="th6" value="Special Moments">
+                    <label for="th6" data-i18n="theme_special">✨ Special Moments</label>
+                    <input class="mood-pill" type="radio" name="theme" id="th7" value="Surprise Me">
+                    <label for="th7" data-i18n="theme_surprise">🎲 Surprise Me</label>
+                </div>
+            </div>
+
+            <div class="field full">
+                <label data-i18n="label_endpoint">End point</label>
+                <div class="end-cards">
+                    <input class="end-radio" type="radio" name="end_strategy" id="es1" value="The starting point" checked>
+                    <label class="end-card" for="es1">
+                        <div class="end-icon">🔁</div>
+                        <div class="end-label" data-i18n="end_start_label">Starting point</div>
+                        <div class="end-sub" data-i18n="end_start_sub">Return to where you began</div>
+                    </label>
+                    <input class="end-radio" type="radio" name="end_strategy" id="es2" value="A location with public transport">
+                    <label class="end-card" for="es2">
+                        <div class="end-icon">🚉</div>
+                        <div class="end-label" data-i18n="end_transit_label">Transit stop</div>
+                        <div class="end-sub" data-i18n="end_transit_sub">End at a station or stop</div>
+                    </label>
+                    <input class="end-radio" type="radio" name="end_strategy" id="es3" value="A surprise location">
+                    <label class="end-card" for="es3">
+                        <div class="end-icon">🎲</div>
+                        <div class="end-label" data-i18n="end_surprise_label">Surprise</div>
+                        <div class="end-sub" data-i18n="end_surprise_sub">Let yourself be surprised</div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="field full" style="display:none">
+                <label>Special request <em style="font-style:normal;color:var(--muted);text-transform:none;letter-spacing:0">(optional)</em></label>
+                <input type="text" id="creative_request" placeholder="e.g. preferably near water, or hidden courtyards" />
+            </div>
+            <div id="errorBox"></div>
+            <div id="statusBar">
+                <div class="spinner"></div>
+                <span id="statusText" data-i18n="status_generating">Generating route…</span>
+            </div>
+            <div class="full" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+                <button class="btn-generate" id="btnGenerate" onclick="generateRoute()" disabled>
+                    <span>✦</span> <span data-i18n="btn_generate">Generate route</span><span class="btn-limiet" id="btnLimiet" style="display:none;"></span>
+                </button>
+                <span id="inlineStatus" style="font-size:.82rem;color:var(--muted)"></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ SAMENVATTING ══════════════════════════════════════════════════ -->
+    <section id="summarySection" style="display:none">
+        <div class="summary-strip" id="summaryGrid"></div>
+
+        <div id="durationWarning" style="display:none; background:#fff8e1; color:#7a5c00; padding:10px 14px; border-radius:8px; font-size:0.85rem; margin-top:12px; border-left:3px solid #f0b429;">
+            ⚠️ <span id="durationWarningText"></span>
+        </div>
+
+        <div id="routeNavSection" style="margin-top:16px; display:none; flex-direction:column; gap:12px; align-items:flex-start;">
+            <a id="btnKaart" href="#" class="btn-volledige-route" target="_blank" style="display:none;">
+                ✦ <span data-i18n="btn_map_view">View on (Let's Get Lost) map</span>
+            </a>
+            <p class="route-warning" id="btnKaartNote" data-i18n="btn_map_view_note" style="display:none;">...</p>
+            <a id="btnVolleRoute" href="#" target="_blank" class="btn-volledige-route btn-volledige-route--outline">
+                🌐 <span data-i18n="btn_full_route">Navigate with Google Maps</span>
+            </a>
+            <p class="route-warning" data-i18n="btn_full_route_warning">...</p>
+            <p class="maps-warning" id="mapsWarning" style="display:none;"></p>
+        </div>
+    </section>
+
+    <!-- ═══ POI's ══════════════════════════════════════════════════════════ -->
+    <section id="poisSection" style="display:none">
+        <div class="section-title">
+            <h2 data-i18n="section_stops">Stops along the way</h2>
+            <div class="rule"></div>
+            <span class="num">03</span>
+        </div>
+        <ul class="poi-list" id="poiList"></ul>
+    </section>
+
+    <!-- ═══ DEELROUTES ════════════════════════════════════════════════════ -->
+    <section id="segSection" style="display:none">
+        <div class="section-title">
+            <h2 data-i18n="section_steps">Step by step</h2>
+            <div class="rule"></div>
+            <span class="num">04</span>
+        </div>
+        <p class="route-warning" style="margin-bottom:8px;" data-i18n="section_steps_note">...</p>
+        <div class="timeline" id="timeline"></div>
+    </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='lang.js') }}"></script>
+<script>
+
+/* ═══ TIER BEPERKING ══════════════════════════════════════════════════════ */
+const IS_TIER1 = {{ 'true' if actief_plan is defined and actief_plan and actief_plan.tier == 'tier1' else 'false' }};
+
+/* ═══ SLIDER CONFIGURATIE PER TRANSPORT ═══════════════════════════════════ */
+const TRANSPORT_SLIDER = {
+    pedestrian:      { min: 30, max: 180, step: 15, default: 60  },
+    bicycle:         { min: 30, max: 240, step: 15, default: 90  },
+    publicTransport: { min: 30, max: 360, step: 30, default: 120 },
+};
+
+const _icons = { pedestrian: "🚶", bicycle: "🚲", publicTransport: "🚌" };
+
+function onSliderInput(el) {
+    document.getElementById('durVal').textContent = el.value;
+}
+
+function applyTransportSlider(mode) {
+    const cfg    = TRANSPORT_SLIDER[mode] || TRANSPORT_SLIDER.pedestrian;
+    const slider = document.getElementById('target_duration_min');
+    const curVal = parseInt(slider.value);
+    const effectiveMax = (IS_TIER1 && mode !== 'publicTransport')
+        ? Math.min(cfg.max, 60)
+        : cfg.max;
+
+    slider.min  = cfg.min;
+    slider.max  = effectiveMax;
+    slider.step = cfg.step;
+    const newVal = (curVal < cfg.min || curVal > effectiveMax)
+        ? Math.min(cfg.default, effectiveMax)
+        : curVal;
+    slider.value = newVal;
+    document.getElementById('durVal').textContent = newVal;
+    document.getElementById('sliderMin').textContent = cfg.min + ' min';
+    document.getElementById('sliderMax').textContent = effectiveMax + ' min';
+
+}
+
+document.querySelectorAll('.transport-radio').forEach(radio => {
+    radio.addEventListener('change', () => applyTransportSlider(radio.value));
+});
+
+const _initTransport = document.querySelector('.transport-radio:checked');
+if (_initTransport) applyTransportSlider(_initTransport.value);
+
+/* ═══ MODAL ══════════════════════════════════════════════════════════════ */
+function showErrorModal(message, showSubscribe = false) {
+    document.getElementById('modalMsg').textContent = message;
+    document.getElementById('modalSubscribeBtn').style.display = showSubscribe ? 'block' : 'none';
+    document.getElementById('errorModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeErrorModal() {
+    document.getElementById('errorModal').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeErrorModal();
+});
+
+document.getElementById('errorModal').addEventListener('click', function(e) {
+    if (e.target === this) closeErrorModal();
+});
+
+/* ═══ STATE ══════════════════════════════════════════════════════════════ */
+let userCoords     = null;   // GPS-coördinaten
+let _gekozenCoords = null;   // Geselecteerde startcoördinaten (GPS of autocomplete)
+let _gekozenAdres  = {       // Adrescomponenten van gekozen locatie
+    city: '', country: '', postal_code: '', label: ''
+};
+
+/* ═══ GEOLOCATIE + HERE REVERSE GEOCODING ════════════════════════════════ */
+async function getMyLocation() {
+    const btn  = document.getElementById('btnLocate');
+    const hint = document.getElementById('locateHint');
+
+    if (!navigator.geolocation) {
+        hint.textContent = t('gps_not_supported');
+        hint.className   = 'locate-hint err';
+        return;
+    }
+
+    btn.classList.add('locating');
+    btn.textContent  = '⏳';
+    hint.textContent = t('gps_fetching');
+    hint.className   = 'locate-hint';
+
+    const ACCURACY_THRESHOLD = 50;
+    const MAX_WAIT_MS = 15000;
+    let watchId = null;
+    let bestPos = null;
+
+    function stop() {
+        if (watchId !== null) {
+            navigator.geolocation.clearWatch(watchId);
+            watchId = null;
+        }
+    }
+
+    const locationPromise = new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+            stop();
+            if (bestPos) resolve(bestPos);
+            else reject(new Error('timeout'));
+        }, MAX_WAIT_MS);
+
+        watchId = navigator.geolocation.watchPosition(
+            (pos) => {
+                const acc = pos.coords.accuracy;
+                hint.textContent = t('gps_accuracy', { acc: Math.round(acc) });
+
+                if (!bestPos || acc < bestPos.coords.accuracy) {
+                    bestPos = pos;
+                }
+
+                if (acc <= ACCURACY_THRESHOLD) {
+                    clearTimeout(timer);
+                    stop();
+                    resolve(pos);
+                }
+            },
+            (err) => {
+                clearTimeout(timer);
+                stop();
+                reject(err);
+            },
+            { enableHighAccuracy: true, timeout: MAX_WAIT_MS, maximumAge: 0 }
+        );
+    });
+
+    try {
+        const pos = await locationPromise;
+        const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+        userCoords = { lat, lng };
+        hint.textContent = t('gps_looking_up', { acc: Math.round(accuracy) });
+
+        try {
+            const res  = await fetch(`/api/reverse-geocode?lat=${lat}&lng=${lng}`);
+            if (!res.ok) throw new Error('HERE API fout');
+            const data = await res.json();
+            const item = data.items?.[0];
+
+            if (item) {
+                const addr       = item.address;
+                const street     = [addr.street, addr.houseNumber].filter(Boolean).join(' ');
+                const city = addr.city || addr.district || addr.county || addr.subdistrict || '';                const country    = addr.countryName || '';
+                const postalCode = addr.postalCode || '';
+
+                // Vul het ene zichtbare veld
+                document.getElementById('start_location').value = item.title || [street, city, country].filter(Boolean).join(', ');
+
+                // Sla adrescomponenten op in hidden fields + state
+                _slaAdresOp({ lat, lng, city, country, postal_code: postalCode, label: item.title || street });
+
+                hint.textContent = t('gps_found', { title: item.title || street, acc: Math.round(accuracy) });
+                hint.className   = 'locate-hint ok';
+            } else {
+                document.getElementById('start_location').value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+                _slaAdresOp({ lat, lng, city: '', country: '', postal_code: '', label: '' });
+                hint.textContent = t('gps_coords', { acc: Math.round(accuracy) });
+                hint.className   = 'locate-hint ok';
+            }
+        } catch {
+            document.getElementById('start_location').value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+            _slaAdresOp({ lat, lng, city: '', country: '', postal_code: '', label: '' });
+            hint.textContent = t('gps_coords_failed', { acc: Math.round(accuracy) });
+            hint.className   = 'locate-hint ok';
+        }
+
+        updateGenereerKnop();
+
+    } catch (err) {
+        const msgs = {
+            1: t('gps_denied'),
+            2: t('gps_unavailable'),
+            3: t('gps_timeout'),
+        };
+        hint.textContent = msgs[err.code] || t('gps_unknown');
+        hint.className   = 'locate-hint err';
+    }
+
+    btn.classList.remove('locating');
+    btn.textContent = '📍';
+}
+
+/* ═══ ADRES STATE HELPER ═════════════════════════════════════════════════ */
+function _slaAdresOp({ lat, lng, city, country, postal_code, label }) {
+    _gekozenCoords = { lat, lng };
+    _gekozenAdres  = { city, country, postal_code, label };
+
+    document.getElementById('start_lat').value        = lat;
+    document.getElementById('start_lng').value        = lng;
+    document.getElementById('start_city').value       = city;
+    document.getElementById('start_country').value    = country;
+    document.getElementById('start_postal_code').value = postal_code;
+}
+
+function _resetAdres() {
+    _gekozenCoords = null;
+    _gekozenAdres  = { city: '', country: '', postal_code: '', label: '' };
+    ['start_lat','start_lng','start_city','start_country','start_postal_code'].forEach(id => {
+        document.getElementById(id).value = '';
+    });
+}
+
+/* ═══ HERE AUTOSUGGEST ═══════════════════════════════════════════════════ */
+let _acTimer   = null;
+let _acActive  = -1;  // keyboard nav index
+const _acCache = {}; // ← client-side cache
+
+const startInput = document.getElementById('start_location');
+const dropdown   = document.getElementById('autocomplete-dropdown');
+
+// Europese landen (HERE countryCode filter)
+const EU_COUNTRIES = 'AUT,BEL,HRV,CZE,DNK,FIN,FRA,DEU,GRC,HUN,IRL,ITA,LUX,NLD,NOR,POL,PRT,ROU,SVK,SVN,ESP,SWE,CHE,GBR';
+
+startInput.addEventListener('input', () => {
+    document.getElementById('errorBox').style.display = 'none';
+    _resetAdres();
+    updateGenereerKnop();
+
+    const q = startInput.value.trim();
+    if (q.length < 3) { _sluitDropdown(); return; }
+
+    clearTimeout(_acTimer);
+    _acTimer = setTimeout(() => _haalSuggesties(q), 600); // ← 300 → 600ms
+});
+
+startInput.addEventListener('blur', () => {
+    // Klein delay zodat click op dropdown item nog werkt
+    setTimeout(() => {
+        _sluitDropdown();
+        if (startInput.value.trim() && !_gekozenCoords) {
+            const hint = document.getElementById('locateHint');
+            hint.textContent = t('error_invalid_start_location');
+            hint.className   = 'locate-hint err';
+        }
+        updateGenereerKnop();
+    }, 180);
+});
+
+startInput.addEventListener('keydown', (e) => {
+    const items = dropdown.querySelectorAll('.autocomplete-item');
+    if (!items.length) return;
+
+    if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        _acActive = Math.min(_acActive + 1, items.length - 1);
+        _highlightItem(items);
+    } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        _acActive = Math.max(_acActive - 1, 0);
+        _highlightItem(items);
+    } else if (e.key === 'Enter' && _acActive >= 0) {
+        e.preventDefault();
+        items[_acActive].click();
+    } else if (e.key === 'Escape') {
+        _sluitDropdown();
+    }
+});
+
+function _highlightItem(items) {
+    items.forEach((el, i) => el.classList.toggle('active', i === _acActive));
+}
+
+async function _haalSuggesties(q) {
+    try {
+        // Cache hit → geen HERE call
+        if (_acCache[q]) {
+            _toonDropdown(_acCache[q]);
+            return;
+        }
+        const url = `/api/autosuggest?q=${encodeURIComponent(q)}`;
+        const res  = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+        _acCache[q] = data.items || []; // ← opslaan in cache
+        _toonDropdown(_acCache[q]);
+    } catch {
+        _sluitDropdown();
+    }
+}
+
+function _toonDropdown(items) {
+    dropdown.innerHTML = '';
+    _acActive = -1;
+
+    if (!items.length) { _sluitDropdown(); return; }
+
+    items.forEach(item => {
+        const div  = document.createElement('div');
+        div.className = 'autocomplete-item';
+
+        const addr = item.address || {};
+        const sub = [addr.city || addr.district || addr.county, addr.countryName].filter(Boolean).join(', ');
+        const icon = _iconVoorType(item.resultType);
+
+        div.innerHTML = `
+            <span class="ac-icon">${icon}</span>
+            <div>
+                <div class="ac-main">${item.title || ''}</div>
+                ${sub ? `<div class="ac-sub">${sub}</div>` : ''}
+            </div>`;
+
+        div.addEventListener('click', () => _selecteerItem(item));
+        dropdown.appendChild(div);
+    });
+
+    dropdown.classList.add('open');
+}
+
+function _selecteerItem(item) {
+    const addr       = item.address || {};
+    const city = addr.city || addr.district || addr.county || addr.subdistrict || '';
+    const country    = addr.countryName || '';
+    const postalCode = addr.postalCode || '';
+    const lat        = item.position?.lat;
+    const lng        = item.position?.lng;
+
+    startInput.value = item.title || '';
+
+    if (lat != null && lng != null) {
+        _slaAdresOp({ lat, lng, city, country, postal_code: postalCode, label: item.title || '' });
+    }
+
+    _sluitDropdown();
+
+    const hint = document.getElementById('locateHint');
+    hint.textContent = '✓ ' + (item.title || city);
+    hint.className   = 'locate-hint ok';
+
+    updateGenereerKnop();
+}
+
+function _sluitDropdown() {
+    dropdown.classList.remove('open');
+    dropdown.innerHTML = '';
+    _acActive = -1;
+}
+
+function _iconVoorType(type) {
+    switch (type) {
+        case 'houseNumber': return '🏠';
+        case 'street':      return '🛣️';
+        case 'place':       return '📍';
+        case 'locality':    return '🏙️';
+        default:            return '📍';
+    }
+}
+
+// Sluit dropdown bij klik buiten veld
+document.addEventListener('click', (e) => {
+    if (!startInput.contains(e.target) && !dropdown.contains(e.target)) {
+        _sluitDropdown();
+    }
+});
+
+/* ═══ KNOP ENABLEN ═══════════════════════════════════════════════════════ */
+function updateGenereerKnop() {
+    const btn   = document.getElementById('btnGenerate');
+    const start = startInput.value.trim();
+    const geldig = _gekozenCoords !== null && start !== '';
+
+    btn.disabled      = !geldig;
+    btn.style.opacity = geldig ? '1' : '0.45';
+    btn.style.cursor  = geldig ? 'pointer' : 'not-allowed';
+}
+
+/* ═══ ROUTE GENEREREN ════════════════════════════════════════════════════ */
+function iconFor(poi) {
+    const tx = ((poi.title || poi.name || "") + " " + (poi.address || "")).toLowerCase();
+    if (tx.includes("museum"))                              return "🏛️";
+    if (tx.includes("kerk") || tx.includes("church"))      return "⛪";
+    if (tx.includes("kasteel") || tx.includes("castle"))   return "🏰";
+    if (tx.includes("galerie") || tx.includes("gallery"))  return "🖼️";
+    if (tx.includes("park"))                               return "🌳";
+    if (tx.includes("haven") || tx.includes("harbor"))     return "⚓";
+    if (tx.includes("bakkerij") || tx.includes("bakery"))  return "🥐";
+    if (tx.includes("cafe") || tx.includes("café"))        return "☕";
+    if (tx.includes("markt") || tx.includes("market"))     return "🛍️";
+    if (tx.includes("monument") || tx.includes("memorial"))return "🗿";
+    return "📍";
+}
+
+function vertaalThema(thema) {
+    return {
+        "History":           t('theme_history'),
+        "Art Culture":       t('theme_art'),
+        "Special Monuments": t('theme_monuments'),
+        "Touristic Vibes":   t('theme_touristic'),
+        "Local Vibes":       t('theme_local'),
+        "Special Moments":   t('theme_special'),
+        "Surprise Me":       t('theme_surprise')
+    }[thema] || thema || "—";
+}
+
+function renderRoute(r) {
+    const modeMap = {
+        "pedestrian": t('transport_walk'),
+        "bicycle":    t('transport_bike')
+    };
+    const cells = [
+        { label: t('summary_city'),     value: r.city || "—" },
+        { label: t('summary_theme'),    value: vertaalThema(r.theme) },
+        { label: t('summary_distance'), value: r.total_distance_km != null ? r.total_distance_km + " km" : "—", big: true },
+        { label: t('summary_duration'), value: r.total_duration_min != null ? Math.round(r.total_duration_min) + " min" : "—", big: true },
+        { label: t('summary_mode'),     value: modeMap[r.transport_mode] || r.transport_mode || "—" },
+        { label: t('summary_start'),    value: r.start_label || r.start_location || "—" },
+        { label: t('summary_end'),      value: r.end_label || "—" },
+    ];
+
+    document.getElementById("summaryGrid").innerHTML = cells.map(c => `
+        <div class="summary-cell">
+            <div class="s-label">${c.label}</div>
+            <div class="s-value${c.big ? " big" : ""}">${c.value}</div>
+        </div>`).join("");
+    show("summarySection");
+
+    // Duration warning
+    const dw = document.getElementById("durationWarning");
+  if (r.duration_warning_type) {
+        const base = r.duration_warning_type === 'shorter'
+                     ? 'duration_warning_shorter'
+                     : 'duration_warning_longer';
+        const tipKey = r.duration_warning_type === 'longer_min'
+                     ? 'duration_warning_longer_min_tip'
+                     : base + '_tip';
+        document.getElementById("durationWarningText").innerHTML =
+            `${t(base)} <span style="opacity:0.75">${t(tipKey)}</span>`;
+        dw.style.display = "block";
+    } else if (r.duration_warning) {
+        // Backwards compat: pre-formatted string
+        document.getElementById("durationWarningText").textContent = r.duration_warning;
+        dw.style.display = "block";
+    } else {
+        dw.style.display = "none";
+    }
+
+    const waypoints = r.deelroutes ? r.deelroutes.map(s => s.end_ll).filter(Boolean) : [];
+    const origin    = r.deelroutes?.[0]?.start_ll;
+    const dest      = r.deelroutes?.[r.deelroutes.length - 1]?.end_ll;
+
+    if (origin && dest) {
+        const gmode = {"pedestrian":"walking","bicycle":"bicycling","publicTransport":"transit","car":"driving"}[r.transport_mode] || "walking";
+        const via   = waypoints.slice(0, -1).map(ll => `${ll[0]},${ll[1]}`).join("|");
+
+        // ── Google Maps (volledige route) ──
+        let gmUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin[0]},${origin[1]}&destination=${dest[0]},${dest[1]}&travelmode=${gmode}`;
+        if (via) gmUrl += `&waypoints=${encodeURIComponent(via)}`;
+        document.getElementById("btnVolleRoute").href = gmUrl;
+
+        // ── Google Maps waarschuwing bij meer dan 9 tussenstops ──
+        const mapsWarning = document.getElementById('mapsWarning');
+        if (mapsWarning) {
+            if (r.pois && r.pois.length > 9) {
+
+                const over = r.pois.length - 9;
+                mapsWarning.textContent = over === 1
+                    ? t('maps_warning_pois_single')
+                    : t('maps_warning_pois', { count: over });
+
+                mapsWarning.style.display = 'block';
+            } else {
+                mapsWarning.style.display = 'none';
+            }
+        }
+
+        document.getElementById("routeNavSection").style.display = "flex";
+
+        // ── Kaartknop ──
+        if (r.route_uuid) {
+            document.getElementById("btnKaart").href = '/route/' + r.route_uuid + '/kaart';
+            document.getElementById("btnKaart").style.display = 'flex';
+            document.getElementById("btnKaartNote").style.display = 'block';
+        } else {
+            const uuid = localStorage.getItem('lgl_route_uuid');
+            if (uuid) {
+                document.getElementById("btnKaart").href = '/route/' + uuid + '/kaart';
+                document.getElementById("btnKaart").style.display = 'flex';
+            document.getElementById("btnKaartNote").style.display = 'block';
+            }
+        }
+    }
+
+    // ── Herstel startlocatie veld + hidden state ──
+    if (r.start_location) {
+        startInput.value = r.start_label || r.start_location;
+        if (!_gekozenCoords || (_gekozenCoords.lat === 0 && _gekozenCoords.lng === 0)) {
+            const parts = r.start_location.split(',');
+            const lat = parseFloat(parts[0]);
+            const lng = parseFloat(parts[1]);
+            _slaAdresOp({
+                lat:         isNaN(lat) ? 0 : lat,
+                lng:         isNaN(lng) ? 0 : lng,
+                city:        r.city        || '',
+                country:     r.country     || '',
+                postal_code: r.postal_code || '',
+                label:       r.start_label || r.start_location
+            });
+        }
+        updateGenereerKnop();
+    }
+
+    // ── Herstel radio buttons & slider ──
+    if (r.transport_mode) {
+        const radio = document.querySelector(`input[name="transport"][value="${r.transport_mode}"]`);
+        if (radio) { radio.checked = true; applyTransportSlider(r.transport_mode); }
+    }
+    if (r.theme) {
+        const radio = document.querySelector(`input[name="theme"][value="${r.theme}"]`);
+        if (radio) radio.checked = true;
+    }
+    if (r.end_strategy) {
+        const radio = document.querySelector(`input[name="end_strategy"][value="${r.end_strategy}"]`);
+        if (radio) radio.checked = true;
+    }
+    if (r.target_duration_min) {
+        const slider = document.getElementById('target_duration_min');
+        if (r.transport_mode) applyTransportSlider(r.transport_mode);
+        slider.value = r.target_duration_min;
+        document.getElementById('durVal').textContent = r.target_duration_min;
+
+    }
+
+    const pois = Array.isArray(r.pois) ? r.pois : [];
+
+    function stripMarkdown(text) {
+        return (text || "")
+            .replace(/\*\*(.+?)\*\*/g, "$1")
+            .replace(/\*(.+?)\*/g, "$1")
+            .replace(/_(.+?)_/g, "$1")
+            .replace(/`(.+?)`/g, "$1");
+    }
+
+    document.getElementById("poiList").innerHTML = pois.length === 0
+        ? `<li style='color:var(--muted);padding:20px 0'>${t('no_pois')}</li>`
+        : pois.map((poi, i) => {
+            const name    = poi.title || poi.name || `POI ${i+1}`;
+            const rawAddr = (poi.address || "").replace(poi.title || poi.name || "", "").replace(/^[,\s]+/, "").trim();
+            const addrParts = rawAddr.split(",");
+            const addr = addrParts.length > 1 ? addrParts.slice(0, -1).join(",").trim() : rawAddr;
+            const cats    = (poi.categories || []).map(c => c.name || "").filter(Boolean);
+            const website = poi.contacts?.[0]?.www?.[0]?.value || null;
+            const desc    = stripMarkdown(poi.beschrijving);
+            const linksHtml = website
+                ? `<a href="${website}" target="_blank" rel="noopener noreferrer">🌐 Website</a>`
+                : '';
+            const noMaps   = i >= 9;
+            const badgeTip = t('maps_warning_pois_badge');
+            return `
+        <li class="poi-item${noMaps ? ' poi-item--no-maps' : ''}">
+            <div class="poi-body">
+                <div class="poi-name">${noMaps ? '<span class="poi-no-maps-badge">🚫</span> ' : ''}${iconFor(poi)} ${name}</div>
+                ${addr ? `<div class="poi-addr">${addr}</div>` : ""}
+                ${desc  ? `<div class="poi-desc">${desc}</div>` : ""}
+                ${poi.openingHours?.[0]?.text?.[0] ? `<div class="poi-hours">🕐 ${poi.openingHours[0].text[0]}</div>` : ""}
+                ${cats.length ? `<div class="poi-cats">${cats.slice(0,3).map(c=>`<span class="poi-cat">${c}</span>`).join("")}</div>` : ""}
+                ${linksHtml ? `<div class="poi-links">${linksHtml}</div>` : ""}
+            </div>
+        </li>`;
+        }).join("");
+    show("poisSection");
+
+   // ── Timeline met HERE WeGo + Google Maps per segment ──
+const segs = Array.isArray(r.deelroutes) ? r.deelroutes : [];
+
+    document.getElementById("timeline").innerHTML = segs.map((s, i) => {
+        const dist  = s.distance_km != null ? `<span class="badge badge-dist">📏 ${(s.distance_km * 1000).toFixed(0)} m</span>` : "";
+        const dur   = s.duration_min != null ? `<span class="badge badge-time">⏱ ${s.duration_min} min</span>` : "";
+
+        // HERE WeGo per segment
+        const hereUrl = (s.start_ll && s.end_ll)
+            ? `https://share.here.com/r/${s.start_ll[0]},${s.start_ll[1]}/${s.end_ll[0]},${s.end_ll[1]}`
+            : null;
+
+        // Google Maps per segment
+        const gmUrl = s.google_maps_url || s.maps_url || null;
+
+        return `
+        <div class="tl-item" style="animation-delay:${i * .07}s">
+            <div class="tl-dot"></div>
+            <div class="tl-head">
+                <div class="tl-route">${s.from || "?"} <span class="tl-arrow">→</span> ${s.to || "?"}</div>
+                <div class="tl-badges">${dist}${dur}</div>
+            </div>
+            <div class="tl-links">
+                ${hereUrl ? `<a href="${hereUrl}" target="_blank" rel="noopener noreferrer" class="tl-maplink">🗺️ HERE WeGo</a>` : ''}
+                ${gmUrl   ? `<a href="${gmUrl}"   target="_blank" rel="noopener noreferrer" class="tl-maplink tl-maplink--text">Google Maps</a>` : ''}
+            </div>
+        </div>`;
+    }).join("");
+    show("segSection");
+
+    // ── Save-knoppen zichtbaar maken ──
+    const btnSave = document.getElementById('btnSaveRoute');
+    const btnSaveDrp = document.getElementById('btnSaveRouteDropdown');
+    if (btnSave) { btnSave.style.display = 'inline-flex'; btnSave.classList.remove('saved'); }
+    if (btnSaveDrp) { btnSaveDrp.style.display = 'inline-flex'; }
+
+    document.getElementById("summarySection").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function generateRoute() {
+    const errorBox     = document.getElementById("errorBox");
+    const statusBar    = document.getElementById("statusBar");
+    const statusText   = document.getElementById("statusText");
+    const inlineStatus = document.getElementById("inlineStatus");
+    const btn          = document.getElementById("btnGenerate");
+    const overlay      = document.getElementById("route-overlay");
+
+    errorBox.style.display  = "none";
+    statusBar.style.display = "none";
+
+    const start = startInput.value.trim();
+
+    if (!start || !_gekozenCoords) {
+        errorBox.textContent   = t('error_fill_fields');
+        errorBox.style.display = "block";
+        return;
+    }
+
+    const payload = {
+        // Stuur coördinaten als primair startpunt
+        start_location: `${_gekozenCoords.lat}, ${_gekozenCoords.lng}`,
+        start_label:    _gekozenAdres.label || startInput.value.trim(),
+
+        // Adrescomponenten voor Mistral context & samenvatting
+        city:        _gekozenAdres.city,
+        country:     _gekozenAdres.country,
+        postal_code: _gekozenAdres.postal_code,
+        lang:        getLang(),
+        theme:               document.querySelector('input[name="theme"]:checked')?.value || "History",
+        transport_mode:      document.querySelector('input[name="transport"]:checked')?.value || "pedestrian",
+        end_strategy:        document.querySelector('input[name="end_strategy"]:checked')?.value || "The starting point",
+        target_duration_min: parseInt(document.getElementById("target_duration_min").value),
+        creative_request:    document.getElementById("creative_request").value.trim(),
+        ...(userCoords ? { lat: userCoords.lat, lng: userCoords.lng } : {})
+    };
+
+    // ── Pagina locken ──
+    document.body.style.pointerEvents = 'none';
+    overlay.classList.add('actief');
+
+    btn.classList.add("loading");
+    btn.querySelector('[data-i18n="btn_generate"]').textContent = t('generating_btn');
+    statusBar.style.display = "flex";
+    statusText.textContent  = t('status_generating');
+    inlineStatus.textContent = "";
+
+    ["summarySection","poisSection","segSection"].forEach(id =>
+        document.getElementById(id).style.display = "none");
+
+    try {
+        const resp = await fetch("/generate_route", {
+            method:  "POST",
+            headers: { "Content-Type": "application/json" },
+            body:    JSON.stringify(payload)
+        });
+
+        if (resp.status === 401) { window.location.href = "/login";   return; }
+        if (resp.status === 402) { window.location.href = "/betalen"; return; }
+
+        if (resp.status === 429) {
+            const err = await resp.json().catch(() => ({}));
+            statusBar.style.display = "none";
+            btn.classList.remove("loading");
+            btn.querySelector('[data-i18n="btn_generate"]').textContent = t('btn_generate');
+            // Herstel vorige route als die er was
+            if (_huidigeRoute) {
+                ["summarySection","poisSection","segSection"].forEach(id =>
+                    document.getElementById(id).style.display = "block");
+            }
+            const showSubscribe = err.error === "rate_limit" && err.plan === "tier1";
+            showErrorModal(err.message || t('error_too_many_routes'), showSubscribe);
+            return;
+        }
+
+        if (!resp.ok) {
+            const err = await resp.json().catch(() => ({}));
+            throw new Error(err.error || err.message || `HTTP ${resp.status}`);
+        }
+
+        const data = await resp.json();
+
+        if (data.route_uuid) {
+            localStorage.setItem('lgl_route_uuid', data.route_uuid);
+        }
+
+        statusBar.style.display = "none";
+        _huidigeRoute = data;
+        renderRoute(data);
+        inlineStatus.textContent = t('inline_generated');
+
+        // Update limiet teller via nieuw endpoint
+        await laadRouteLimiet();
+
+    } catch (err) {
+        statusBar.style.display = "none";
+        errorBox.textContent    = t('error_route_generation');
+        errorBox.style.display  = "block";
+    } finally {
+        // ── Pagina altijd vrijgeven (bij succes én fout) ──
+        document.body.style.pointerEvents = '';
+        overlay.classList.remove('actief');
+        btn.classList.remove("loading");
+        btn.querySelector('[data-i18n="btn_generate"]').textContent = t('btn_generate');
+    }
+}
+
+function show(id) { document.getElementById(id).style.display = "block"; }
+
+window.addEventListener('load', () => {
+    setTimeout(async () => {
+        const uuid = localStorage.getItem('lgl_route_uuid');
+        if (!uuid) return;
+
+        const toast = document.getElementById('restore-toast');
+
+        function toonToast(tekst, kleur) {
+            if (!toast) return;
+            toast.textContent = tekst;
+            toast.style.borderTop = `3px solid ${kleur}`;
+            toast.classList.add('actief');
+        }
+
+        function verbergToast() {
+            if (toast) toast.classList.remove('actief');
+        }
+
+        toonToast(t('inline_loading_route') || '⏳ Loading your last route…', '#5B8DEF');
+
+        try {
+            const resp = await fetch(`/route/${uuid}`);
+            if (!resp.ok) {
+                localStorage.removeItem('lgl_route_uuid');
+                verbergToast();
+                return;
+            }
+            const data = await resp.json();
+            _huidigeRoute = data;
+            renderRoute(data);
+            verbergToast();
+        } catch {
+            verbergToast();
+        }
+    }, 100);
+});
+
+/* ═══ ROUTE OPSLAAN & ROUTES DROPDOWN (tier3/4) ══════════════════ */
+let _huidigeRoute = null;
+
+async function slaRouteOp() {
+    if (!_huidigeRoute) return;
+    const btn    = document.getElementById('btnSaveRoute');
+    const btnDrp = document.getElementById('btnSaveRouteDropdown');
+    const status = document.getElementById('saveStatus');
+
+    if (btn) btn.disabled = true;
+    if (btnDrp) btnDrp.disabled = true;
+    if (status) status.textContent = '…';
+
+    try {
+        const resp = await fetch('/route/opslaan', {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body:    JSON.stringify(_huidigeRoute)
+        });
+
+        if (resp.ok) {
+            const data = await resp.json();
+            if (btn) {
+                btn.classList.add('saved');
+                btn.querySelector('[data-i18n]').textContent = t('btn_saved');
+            }
+            const msg = data.replaced ? t('route_replaced_oldest') : t('route_saved_ok');
+            if (status) status.textContent = msg;
+            toonRestoreToast(msg, '#2d6a4f');
+            // Ververs de lijst in de dropdown
+            laadRoutesLijst();
+        } else {
+            const msg = t('route_saved_error');
+            if (status) status.textContent = msg;
+            toonRestoreToast(msg, '#c0392b');
+        }
+    } catch {
+        const msg = t('route_saved_error');
+        if (status) status.textContent = msg;
+    } finally {
+        if (btn) btn.disabled = false;
+        if (btnDrp) btnDrp.disabled = false;
+    }
+}
+
+// ── Routes dropdown ──────────────────────────────────────────────
+let _routesDropdownOpen = false;
+
+function toggleRoutesDropdown() {
+    const panel = document.getElementById('routesPanel');
+    const btn   = document.getElementById('routesBadgeBtn');
+    if (!panel) return;
+
+    _routesDropdownOpen = !_routesDropdownOpen;
+    panel.style.display = _routesDropdownOpen ? 'block' : 'none';
+    if (btn) btn.setAttribute('aria-expanded', _routesDropdownOpen);
+
+    if (_routesDropdownOpen) {
+        const rect = btn.getBoundingClientRect();
+        panel.style.top = (rect.bottom + 6) + 'px';
+        panel.style.bottom = 'auto';
+        panel.style.maxHeight = '';
+        panel.style.right = Math.max(16, window.innerWidth - rect.right) + 'px';
+        panel.style.left = 'auto';
+        laadRoutesLijst();
+    }
+}
+
+// Sluit dropdown bij klik buiten
+document.addEventListener('click', (e) => {
+    const dropdown = document.getElementById('routesDropdown');
+    if (dropdown && !dropdown.contains(e.target) && _routesDropdownOpen) {
+        toggleRoutesDropdown();
+    }
+});
+
+async function laadRoutesLijst() {
+    const lijst = document.getElementById('routesLijst');
+    if (!lijst) return;
+    lijst.innerHTML = `<li class="routes-laden">…</li>`;
+
+    try {
+        const resp = await fetch('/route/opgeslagen');
+        if (!resp.ok) { lijst.innerHTML = `<li class="routes-leeg" data-i18n="routes_leeg">${t('routes_leeg')}</li>`; return; }
+
+        const data = await resp.json();
+        const routes = data.routes || [];
+
+        if (routes.length === 0) {
+            lijst.innerHTML = `<li class="routes-leeg">${t('routes_leeg')}</li>`;
+            return;
+        }
+
+        lijst.innerHTML = routes.map(r => `
+            <li class="routes-item">
+                <button class="routes-item-open" onclick="openOpslaanRoute(${r.id})">
+                    <span class="routes-item-stad">${_icons[r.transport_mode] || "📍"} ${r.stad} · ${vertaalThema(r.thema)}</span>
+                    <span class="routes-item-meta">${r.opgeslagen_op}</span>
+                </button>
+                <button class="routes-item-del" onclick="verwijderOpslaanRoute(${r.id})" title="${t('route_verwijder')}">✕</button>
+            </li>
+        `).join('');
+    } catch {
+        lijst.innerHTML = `<li class="routes-leeg">${t('route_load_error')}</li>`;
+    }
+}
+
+async function openOpslaanRoute(id) {
+    toggleRoutesDropdown();
+    try {
+        const resp = await fetch(`/route/opgeslagen/${id}`);
+        if (!resp.ok) { toonRestoreToast(t('route_load_error'), '#c0392b'); return; }
+        const data = await resp.json();
+        _huidigeRoute = data;
+        if (data.route_uuid) localStorage.setItem('lgl_route_uuid', data.route_uuid);
+        renderRoute(data);
+    } catch {
+        toonRestoreToast(t('route_load_error'), '#c0392b');
+    }
+}
+
+async function verwijderOpslaanRoute(id) {
+    // Verwijder item direct uit DOM voor directe feedback
+    const item = document.querySelector(`button[onclick="verwijderOpslaanRoute(${id})"]`)?.closest('li');
+    if (item) item.remove();
+    try {
+        const resp = await fetch(`/route/opgeslagen/${id}`, { method: 'DELETE' });
+        if (resp.ok) await laadRoutesLijst();
+    } catch { /* stil falen */ }
+}
+
+function toonRestoreToast(tekst, kleur) {
+    const toast = document.getElementById('restore-toast');
+    if (!toast) return;
+    toast.textContent = tekst;
+    toast.style.borderTop = `3px solid ${kleur}`;
+    toast.classList.add('actief');
+    setTimeout(() => { if (toast) toast.classList.remove('actief'); }, 3500);
+}
+
+
+async function laadRoute() {
+    const btn = document.getElementById('btnLoadRoute');
+    if (btn) btn.disabled = true;
+
+    try {
+        const resp = await fetch('/route/ophalen');
+
+        if (resp.status === 404) {
+            alert(t('route_none_saved'));
+            return;
+        }
+        if (!resp.ok) {
+            alert(t('route_load_error'));
+            return;
+        }
+
+        const data = await resp.json();
+        _huidigeRoute = data;
+
+        const status = document.getElementById('saveStatus');
+        if (status && data.opgeslagen_op) {
+            status.textContent = `${t('route_saved_on')} ${data.opgeslagen_op}`;
+        }
+
+        renderRoute(data);
+
+    } catch {
+        alert(t('route_load_error'));
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+async function logout() {
+    const uuid = localStorage.getItem('lgl_route_uuid');
+    await fetch('/logout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ route_uuid: uuid })
+    });
+    localStorage.removeItem('lgl_route_uuid');
+    window.location.href = '/';
+}
+
+// Bij page load
+
+
+</script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('[SW] Geregistreerd:', reg.scope))
+                    .catch(err => console.warn('[SW] Registratie mislukt:', err));
+            });
+        }
+    </script>
+
+
+<!-- iOS install banner -->
+<div id="iosBanner" style="display:none; position:fixed; bottom:0; left:0; right:0;
+     background:#111; color:#fff; padding:14px 16px 24px; font-size:0.85rem;
+     align-items:center; gap:12px; z-index:9999;
+     border-top:1px solid #333;">
+    <span style="font-size:1.4rem">🗺️</span>
+    <span style="flex:1; line-height:1.5">
+        Install Let's Get Lost: tap
+        <svg style="vertical-align:middle; margin:0 2px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v12M7 7l5-5 5 5"/><path d="M3 15v4a2 2 0 002 2h14a2 2 0 002-2v-4"/></svg>
+        then <strong>Add to Home Screen</strong>
+    </span>
+    <button onclick="dismissIosBanner()" style="background:none; border:none; color:#aaa;
+        font-size:1.3rem; cursor:pointer; padding:4px; line-height:1;">✕</button>
+</div>
+
+<script>
+function dismissIosBanner() {
+    document.getElementById('iosBanner').style.display = 'none';
+    localStorage.setItem('iosBannerDismissed', '1');
+}
+
+(function() {
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isSafari = /safari/i.test(navigator.userAgent) && !/crios|fxios|opios/i.test(navigator.userAgent);
+    const isStandalone = window.navigator.standalone === true;
+    const dismissed = localStorage.getItem('iosBannerDismissed');
+
+    if (isIos && isSafari && !isStandalone && !dismissed) {
+        document.getElementById('iosBanner').style.display = 'flex';
+    }
+})();
+</script>
+
+<!-- Android/Samsung install banner -->
+<div id="androidBanner" style="display:none; position:fixed; bottom:0; left:0; right:0;
+     background:#111; color:#fff; padding:14px 16px 24px; font-size:0.85rem;
+     align-items:center; gap:12px; z-index:9999;
+     border-top:1px solid #333;">
+    <span style="font-size:1.4rem">🗺️</span>
+    <span style="flex:1; line-height:1.5">
+        Install <strong>Let's Get Lost</strong> on your home screen
+    </span>
+    <button id="androidInstallBtn"
+        style="background:#5B8DEF; border:none; color:#fff; padding:8px 14px;
+               border-radius:8px; font-size:0.85rem; cursor:pointer; white-space:nowrap;">
+        Install
+    </button>
+    <button onclick="dismissAndroidBanner()"
+        style="background:none; border:none; color:#aaa; font-size:1.3rem;
+               cursor:pointer; padding:4px; line-height:1;">✕</button>
+</div>
+
+<script>
+let _deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    _deferredInstallPrompt = e;
+
+    const dismissed = localStorage.getItem('androidBannerDismissed');
+    if (!dismissed) {
+        const banner = document.getElementById('androidBanner');
+        banner.style.display = 'flex';
+    }
+});
+
+document.getElementById('androidInstallBtn').addEventListener('click', async () => {
+    if (!_deferredInstallPrompt) return;
+    _deferredInstallPrompt.prompt();
+    const { outcome } = await _deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') {
+        document.getElementById('androidBanner').style.display = 'none';
+    }
+    _deferredInstallPrompt = null;
+});
+
+function dismissAndroidBanner() {
+    document.getElementById('androidBanner').style.display = 'none';
+    localStorage.setItem('androidBannerDismissed', '1');
+}
+
+/* ═══ ROUTE LIMIET TELLER & TIMER ════════════════════════════════ */
+let _limietTimers = [];
+
+function _toonLimiet(gebruikt, max) {
+    const span = document.getElementById('btnLimiet');
+    if (!span || gebruikt === null || gebruikt === undefined) return;
+    const tekst = t('btn_limiet', { gebruikt, max });
+    span.textContent = ` ${tekst}`;
+    span.style.display = '';
+}
+
+function _limietVrijgekomen(gebruikt, max) {
+    const span = document.getElementById('btnLimiet');
+    if (!span) return;
+    _toonLimiet(gebruikt, max);
+    span.classList.add('vrijgekomen');
+    setTimeout(() => span.classList.remove('vrijgekomen'), 1500);
+}
+
+function _planLimietTimers(timestamps, windowSeconds, maxSlots) {
+    // Annuleer bestaande timers
+    _limietTimers.forEach(id => clearTimeout(id));
+    _limietTimers = [];
+
+    const nu = Date.now();
+    timestamps.forEach(ts => {
+        const vrijOp = new Date(ts).getTime() + windowSeconds * 1000;
+        const msNog  = vrijOp - nu;
+        if (msNog > 0 && msNog < windowSeconds * 1000) {
+            const id = setTimeout(async () => {
+                // Haal verse waarden op en toon pulse
+                const resp = await fetch('/api/route-limiet').catch(() => null);
+                if (!resp || !resp.ok) return;
+                const data = await resp.json();
+                if (data.gebruikt !== null) {
+                    _limietVrijgekomen(data.gebruikt, data.max);
+                    _planLimietTimers(data.timestamps, data.window_seconds, data.max);
+                }
+            }, msNog + 500); // +500ms marge voor DB
+            _limietTimers.push(id);
+        }
+    });
+}
+
+async function laadRouteLimiet() {
+    try {
+        const resp = await fetch('/api/route-limiet');
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (data.gebruikt !== null) {
+            _toonLimiet(data.gebruikt, data.max);
+            _planLimietTimers(data.timestamps, data.window_seconds, data.max);
+        }
+    } catch (e) {
+        // Stil falen — teller blijft verborgen
+    }
+}
+
+// Laad bij pageload
+document.addEventListener('DOMContentLoaded', () => {
+    laadRouteLimiet();
+});
+
+window.addEventListener('appinstalled', () => {
+    document.getElementById('androidBanner').style.display = 'none';
+    _deferredInstallPrompt = null;
+});
+</script>
+<footer class="page-footer">
+  <span class="footer-copy">© 2024–2026 Let's Get Lost</span>
+  <span class="page-footer__sep">·</span>
+  <span>KvK 98744348</span>
+  <span class="page-footer__sep">·</span>
+  <span>Droge Wijmersweg 5 010, 1693 HP Wervershoof</span>
+  <span class="page-footer__sep">·</span>
+  <a href="mailto:info@letsgetlost.fun">info@letsgetlost.fun</a>
+  <span class="page-footer__sep">·</span>
+  <a href="https://letsgetlost.fun/privacy" target="_blank" data-i18n="footer_privacy">Privacy</a>
+  <span class="page-footer__sep">·</span>
+  <a href="https://letsgetlost.fun/voorwaarden" target="_blank" data-i18n="footer_terms">Voorwaarden</a>
+</footer>
+</body>
+</html>

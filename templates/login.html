@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in — Let's Get Lost</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@friendlycaptcha/sdk@0.1.14/site.min.js" crossorigin="anonymous" defer></script>
+  <script nomodule src="https://cdn.jsdelivr.net/npm/@friendlycaptcha/sdk@0.1.14/site.compat.min.js" crossorigin="anonymous" defer></script>
+</head>
+<body data-page-title="title_login">
+
+<header class="hero hero--compact">
+  <div class="hero-bg-text">✦</div>
+  <nav class="hero-nav">
+    <a href="/" class="hero-nav-link" data-i18n="nav_back_home">← Terug naar Let's Get Lost</a>
+        <div class="lang-dropdown" id="langDropdown">
+            <button class="lang-toggle" onclick="toggleLangDropdown()">
+                <span id="langCurrent">🌐</span> ▾
+            </button>
+            <div class="lang-menu" id="langMenu">
+                <button onclick="setLang('en')">🇬🇧 EN</button>
+                <button onclick="setLang('nl')">🇳🇱 NL</button>
+                <button onclick="setLang('de')">🇩🇪 DE</button>
+            </div>
+        </div>
+  </nav>
+  <div class="hero-eyebrow" data-i18n="hero_eyebrow_login">Welcome back</div>
+  <h1 data-i18n="hero_title_login">Let's Get Lost</h1>
+  <p class="hero-sub" data-i18n="hero_sub_login">Enter your email address and we'll send you a 6-digit login code — no password needed.</p>
+</header>
+
+<main class="main--narrow">
+  <div class="section-title">
+    <h2 data-i18n="section_login">Log in</h2>
+    <div class="rule"></div>
+    <span class="num">01</span>
+  </div>
+
+  {% if error %}
+  <div class="fout">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST" action="/login">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p class="sub-text" data-i18n="login_sub_text">Enter your email address and we'll send you a 6-digit login code — no password needed.</p>
+    <div class="field">
+      <label data-i18n="label_email">Email address</label>
+      <input type="email" name="email" data-i18n-placeholder="placeholder_email" placeholder="you@example.com" required autofocus>
+    </div>
+    <p class="sub-text">
+      <span data-i18n="login_no_sub">If you don't have an active subscription, you'll be redirected to the payment page after logging in.</span>
+      (<a href="/betalen" data-i18n="login_sub_info_link">Subscription information</a>)
+    </p>
+     <div class="frc-captcha" data-sitekey="{{ frc_sitekey }}"></div>
+    <button type="submit" class="btn-primary" id="submitBtn" disabled>
+        <span data-i18n="btn_login_code">Send login code</span>
+    </button>
+    <input type="text"
+        name="_email_confirm"
+        value=""
+        autocomplete="off"
+        tabindex="-1"
+        style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;"
+        aria-hidden="true">
+  </form>
+</main>
+
+<script src="{{ url_for('static', filename='lang.js') }}"></script>
+<script>
+  const btn = document.getElementById('submitBtn');
+  const emailInput = document.querySelector('input[name="email"]');
+
+  function checkFormReady() {
+    const emailOk = emailInput.validity.valid && emailInput.value.trim() !== '';
+    const response = document.querySelector('[name="frc-captcha-response"]');
+    const captchaOk = response &&
+                  response.value &&
+                  response.value.length > 10 &&
+                  !response.value.startsWith('.');
+
+    btn.disabled = !(emailOk && captchaOk);
+  }
+
+  // Email: luister op input
+  emailInput.addEventListener('input', checkFormReady);
+
+  emailInput.addEventListener('blur', function() {
+  const captcha = document.querySelector('.frc-captcha');
+  if (captcha) {
+    captcha.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+});
+
+  // Captcha: poll elke 500ms totdat opgelost
+  const captchaPoller = setInterval(() => {
+    const response = document.querySelector('[name="frc-captcha-response"]');
+    if (response) {
+      checkFormReady();
+    }
+  }, 500);
+
+  // Bij submit: knop disablen tegen dubbele submit
+  document.querySelector('form').addEventListener('submit', function() {
+    btn.disabled = true;
+    btn.innerHTML = '<span>Verzenden…</span>';
+  });
+</script>
+
+<footer class="page-footer">
+  <span class="footer-copy">© 2024–2026 Let's Get Lost</span>
+  <span class="page-footer__sep">·</span>
+  <span>KvK 98744348</span>
+  <span class="page-footer__sep">·</span>
+  <span>Droge Wijmersweg 5 010, 1693 HP Wervershoof</span>
+  <span class="page-footer__sep">·</span>
+  <a href="mailto:info@letsgetlost.fun">info@letsgetlost.fun</a>
+  <span class="page-footer__sep">·</span>
+  <a href="https://letsgetlost.fun/privacy" target="_blank" data-i18n="footer_privacy">Privacy</a>
+  <span class="page-footer__sep">·</span>
+  <a href="https://letsgetlost.fun/voorwaarden" target="_blank" data-i18n="footer_terms">Voorwaarden</a>
+</footer>
+</body>
+</html>

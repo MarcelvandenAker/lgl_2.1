@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacyverklaring — Let's Get Lost</title>
+  <meta name="description" content="Privacyverklaring van Let's Get Lost.fun.">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black:   #0d0c0a;
+      --white:   #faf8f4;
+      --warm:    #f2ede3;
+      --sand:    #e8e0d0;
+      --blue:    #5B8DEF;
+      --blue2:   #3A6FD8;
+      --ink:     #1a1a1a;
+      --muted:   #6a6058;
+      --border:  #d8d0c0;
+    }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body { font-family: 'DM Sans', sans-serif; font-weight: 500; background: var(--white); color: var(--ink); min-height: 100vh; overflow-x: clip; }
+
+    nav {
+      position: relative;
+      background: var(--black);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 60px;
+      z-index: 100;
+    }
+    .nav-logo {
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      font-weight: 500;
+      color: rgba(250,248,244,.85);
+      text-decoration: none;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    .nav-logo:hover { color: var(--white); }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-link {
+      font-family: 'DM Sans', sans-serif;
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(250,248,244,.45);
+      text-decoration: none;
+      transition: color .2s;
+      position: relative;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1px;
+      background: var(--blue);
+      transition: width .2s;
+    }
+    .nav-link:hover { color: var(--white); }
+    .nav-link:hover::after { width: 100%; }
+    .nav-link.active { color: var(--blue); }
+    .nav-link.active::after { width: 100%; }
+
+    .page-header {
+      background: var(--black);
+      position: relative;
+      overflow: hidden;
+      padding: 48px 60px 52px;
+    }
+    .page-header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 40%, rgba(91,141,239,.18) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 80% at 10% 80%, rgba(58,111,216,.12) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .page-header-inner { position: relative; max-width: 860px; margin: 0 auto; }
+    .eyebrow {
+      font-size: .68rem;
+      font-weight: 500;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .eyebrow::before {
+      content: '';
+      display: block;
+      width: 28px; height: 1px;
+      background: var(--blue);
+      flex-shrink: 0;
+    }
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 300;
+      color: var(--white);
+      line-height: 1;
+      letter-spacing: -.01em;
+    }
+    h1 em { font-style: italic; color: var(--blue); }
+    .page-meta {
+      margin-top: 14px;
+      font-family: 'DM Mono', monospace;
+      font-size: .68rem;
+      color: rgba(250,248,244,.35);
+      letter-spacing: .06em;
+    }
+
+    .content { max-width: 860px; margin: 0 auto; padding: 56px 60px 100px; }
+    .legal-intro { font-size: .95rem; line-height: 1.8; color: var(--muted); margin-bottom: 2.5rem; }
+    .art-num {
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      color: var(--blue);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      margin-top: 3rem;
+    }
+    h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      color: var(--black);
+      margin-bottom: .8rem;
+    }
+    p { font-size: .9rem; line-height: 1.8; color: var(--muted); margin-bottom: 1rem; }
+    ul { padding-left: 1.4rem; margin-bottom: 1rem; }
+    ul li { font-size: .9rem; line-height: 1.7; color: var(--muted); margin-bottom: .4rem; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { color: var(--blue2); }
+    strong { color: var(--ink); }
+
+    .notice {
+      background: var(--warm);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      border-radius: 0 4px 4px 0;
+      padding: 16px 20px;
+      margin: 1.2rem 0;
+      font-size: .88rem;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+    .notice strong { display: block; margin-bottom: 4px; color: var(--ink); }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1.2rem 0; }
+    .table-wrap table { margin: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th {
+      background: var(--warm);
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: .78rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      font-family: 'DM Sans', sans-serif;
+    }
+    td { padding: 9px 14px; border: 1px solid var(--border); vertical-align: top; color: var(--muted); }
+    tr:nth-child(even) td { background: rgba(242,237,227,.4); }
+
+    footer {
+      background: var(--black);
+      border-top: 1px solid rgba(255,255,255,.07);
+      padding: 36px 60px;
+    }
+    .footer-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-logo {
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      color: rgba(250,248,244,.3);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .footer-links { display: flex; gap: 24px; }
+    footer a {
+      color: rgba(250,248,244,.35);
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    footer a:hover { color: var(--white); }
+    .footer-copy {
+      max-width: 860px;
+      margin: 16px auto 0;
+      font-family: 'DM Mono', monospace;
+      font-size: .62rem;
+      color: rgba(255,255,255,.55);
+      letter-spacing: .06em;
+      text-align: center;
+    }
+    .footer-copy a {
+      color: rgba(255,255,255,.55);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    @media (max-width: 680px) {
+      nav { padding: 16px 20px; }
+      .page-header { padding: 36px 16px 40px; }
+      .content { padding: 32px 16px 80px; }
+      .footer-inner { flex-direction: column; text-align: center; }
+      .footer-links { justify-content: center; }
+      footer { padding: 28px 16px; }
+      td, th { padding: 8px 10px; font-size: .82rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-logo">Let's Get Lost</a>
+  <div class="nav-links">
+    <a href="/privacy" class="nav-link active">Privacy</a>
+    <a href="/voorwaarden" class="nav-link">Voorwaarden</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="eyebrow">Juridisch</div>
+    <h1>Privacy<em>verklaring</em></h1>
+    <div class="page-meta">Versie 1.2 &nbsp;·&nbsp; Ingangsdatum: 15 mei 2026 &nbsp;·&nbsp; Let's Get Lost.fun</div>
+  </div>
+</div>
+
+<div class="content">
+
+  <p class="legal-intro">Let's Get Lost.fun respecteert jouw privacy en verwerkt persoonsgegevens uitsluitend in overeenstemming met de Algemene Verordening Gegevensbescherming (AVG / GDPR). Deze verklaring legt uit welke gegevens wij verzamelen, waarom, en welke rechten jij hebt.</p>
+
+  <div class="art-num">01</div>
+  <h2>Wie zijn wij</h2>
+  <p>Let's Get Lost.fun is een dienst gevestigd in Nederland. Let's Get Lost is de verwerkingsverantwoordelijke in de zin van de AVG.</p>
+  <ul>
+    <li>Organisatie: Let's Get Lost</li>
+    <li>KvK-nummer: 98744348</li>
+    <li>Adres: Droge Wijmersweg 5 010, 1693 HP Wervershoof, Nederland</li>
+    <li>E-mail: <a href="mailto:privacy@letsgetlost.fun">privacy@letsgetlost.fun</a></li>
+  </ul>
+
+  <div class="art-num">02</div>
+  <h2>Welke gegevens verzamelen wij</h2>
+  <p>Wij verwerken de volgende categorieën persoonsgegevens:</p>
+  <ul>
+    <li><strong>E-mailadres</strong> — voor inloggen via de koppelcode-methode. Opgeslagen als versleuteld cijfertext (Fernet-encryptie); in statistiektabellen uitsluitend als SHA-256 hash.</li>
+    <li><strong>Locatiegegevens (startpunt route)</strong> — de stad of het adres dat jij invoert als vertrekpunt voor een route. Niet opgeslagen na verwerking, tenzij je dit zelf opslaat (Tier 3/4).</li>
+    <li><strong>Betaalgegevens</strong> — wij slaan zelf geen betaalkaartgegevens op. Betalingen verlopen via Mollie; wij ontvangen alleen een bevestiging (bedrag, tier, tijdstip).</li>
+    <li><strong>Gebruiksstatistieken</strong> — geanonimiseerde sessiegegevens: land, stad (op basis van jouw invoer), tijdstip, transportmodus, routeduur. Niet herleidbaar tot een individu.</li>
+    <li><strong>Technische gegevens</strong> — IP-adres (tijdelijk, voor rate limiting en bruteforce-bescherming), tijdstip van inlogpogingen.</li>
+  </ul>
+  <div class="notice">
+    <strong>Privacy by design</strong>
+    Wij slaan nooit een leesbaar e-mailadres op in statistiektabellen. Locatiedata wordt niet gekoppeld aan een persoon. We verzamelen uitsluitend wat noodzakelijk is voor de dienst.
+  </div>
+
+  <div class="art-num">03</div>
+  <h2>Waarom verwerken wij deze gegevens</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Doel</th><th>Grondslag (AVG art. 6)</th></tr></thead>
+    <tbody>
+      <tr><td>Inloggen via koppelcode (e-mail)</td><td>Uitvoering overeenkomst</td></tr>
+      <tr><td>Verwerken van betaling en activeren van toegang</td><td>Uitvoering overeenkomst</td></tr>
+      <tr><td>Genereren van gepersonaliseerde wandel-/fietsroutes</td><td>Uitvoering overeenkomst</td></tr>
+      <tr><td>Voorkomen van misbruik en brute-force aanvallen</td><td>Gerechtvaardigd belang</td></tr>
+      <tr><td>Geanonimiseerde gebruiksanalyse voor verbetering van de dienst</td><td>Gerechtvaardigd belang</td></tr>
+      <tr><td>Wettelijke bewaarplicht (financiële administratie)</td><td>Wettelijke verplichting</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="art-num">04</div>
+  <h2>Verwerkers en derden</h2>
+  <p>Wij maken gebruik van de volgende sub-verwerkers.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Verwerker</th><th>Doel</th><th>Vestiging</th></tr></thead>
+    <tbody>
+      <tr><td>Brevo (Sendinblue)</td><td>Verzenden van inlogcodes per e-mail</td><td>Frankrijk / EU</td></tr>
+      <tr><td>Mollie</td><td>Betalingsverwerking</td><td>Nederland / EU</td></tr>
+      <tr><td>Mistral AI</td><td>Genereren van routeteksten op basis van jouw invoer</td><td>Frankrijk / EU</td></tr>
+      <tr><td>HERE Technologies</td><td>Geocoding en routeberekening</td><td>Nederland / EU</td></tr>
+      <tr><td>PythonAnywhere (Anaconda)</td><td>Hosting van de applicatie en database</td><td>VK</td></tr>
+      <tr><td>Antagonist</td><td>Domeinnaamregistratie en DNS</td><td>Nederland / EU</td></tr>
+      <tr><td>Friendly Captcha</td><td>Botbeveiliging op de loginpagina</td><td>Duitsland / EU</td></tr>
+    </tbody>
+  </table></div>
+  <p>Wij verstrekken geen persoonsgegevens aan derden voor commerciële doeleinden. Wij verkopen geen data.</p>
+
+  <div class="art-num">04a</div>
+  <h2>Kunstmatige intelligentie en jouw privacy</h2>
+  <p>Let's Get Lost maakt gebruik van Mistral AI voor het genereren van routeteksten. Hierbij gelden de volgende waarborgen:</p>
+  <ul>
+    <li><strong>Geen modeltraining</strong> — wij hebben de optie "train on API calls" bij Mistral uitgeschakeld. Jouw invoer (stad, thema, transportmodus) wordt niet gebruikt om AI-modellen te trainen.</li>
+    <li><strong>Minimale invoer</strong> — wij sturen uitsluitend de door jou gekozen routeparameters naar Mistral (stad, thema, duur, transportmodus). Geen persoonsgegevens, geen e-mailadres.</li>
+    <li><strong>Tijdelijke verwerking</strong> — Mistral verwerkt jouw invoer uitsluitend om de routetekst te genereren. De invoer wordt daarna niet bewaard door Mistral.</li>
+  </ul>
+  <div class="notice">
+    <strong>Let op bij het invoeren van locatiegegevens</strong>
+    Voer geen gevoelige persoonlijke informatie in het zoekveld in. Het startpunt dat jij invoert wordt tijdelijk verwerkt door Mistral AI om de routebeschrijving te genereren.
+  </div>
+
+  <div class="art-num">05</div>
+  <h2>Bewaartermijn</h2>
+  <ul>
+    <li><strong>Inlogcodes</strong> — worden automatisch verwijderd na 15 minuten.</li>
+    <li><strong>Inlogpogingen en IP-adressen</strong> — worden automatisch verwijderd na 30 dagen. Rechtsgrondslag: gerechtvaardigd belang (beveiliging tegen misbruik, art. 6 lid 1 sub f AVG).</li>
+    <li><strong>Gebruikersaccount (e-mailhash)</strong> — bewaard zolang je een actief of recent verlopen abonnement hebt; daarna maximaal 12 maanden, tenzij je eerder verzoekt tot verwijdering.</li>
+    <li><strong>Betaalrecords</strong> — 7 jaar, conform de wettelijke bewaarplicht voor de financiële administratie.</li>
+    <li><strong>Geanonimiseerde statistieken</strong> — niet aan een termijn gebonden, omdat ze niet herleidbaar zijn tot een persoon.</li>
+  </ul>
+
+  <div class="art-num">06</div>
+  <h2>Jouw rechten</h2>
+  <p>Op grond van de AVG heb je de volgende rechten:</p>
+  <ul>
+    <li><strong>Inzage</strong> — opvragen welke gegevens wij over jou hebben.</li>
+    <li><strong>Rectificatie</strong> — onjuiste gegevens laten corrigeren.</li>
+    <li><strong>Verwijdering</strong> — verzoeken om verwijdering van jouw gegevens ("recht op vergetelheid").</li>
+    <li><strong>Beperking</strong> — verwerking laten beperken in bepaalde situaties.</li>
+    <li><strong>Bezwaar</strong> — bezwaar maken tegen verwerking op grond van gerechtvaardigd belang.</li>
+    <li><strong>Overdraagbaarheid</strong> — jouw gegevens opvragen in een machineleesbaar formaat.</li>
+  </ul>
+  <p>Je kunt jouw rechten uitoefenen via <a href="mailto:privacy@letsgetlost.fun">privacy@letsgetlost.fun</a>. Wij reageren binnen 30 dagen. Bij complexe of meervoudige verzoeken kan deze termijn met maximaal 2 maanden worden verlengd; wij informeren je hierover tijdig.</p>
+  <div class="notice">
+    <strong>Klacht indienen</strong>
+    Heb je een klacht over de verwerking van jouw persoonsgegevens? Dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens (<a href="https://autoriteitpersoonsgegevens.nl" target="_blank" rel="noopener">autoriteitpersoonsgegevens.nl</a>).
+  </div>
+
+  <div class="art-num">07</div>
+  <h2>Beveiliging</h2>
+  <p>Wij treffen passende technische en organisatorische maatregelen om jouw persoonsgegevens te beschermen. Concreet:</p>
+  <ul>
+    <li>E-mailadressen worden versleuteld opgeslagen met Fernet (symmetrische versleuteling).</li>
+    <li>In statistiektabellen wordt uitsluitend een SHA-256 hash opgeslagen — geen leesbaar e-mailadres.</li>
+    <li>Alle verbindingen verlopen via HTTPS.</li>
+    <li>Inlogcodes zijn éénmalig bruikbaar en verlopen na 15 minuten.</li>
+    <li>Brute-force aanvallen worden automatisch geblokkeerd via rate limiting.</li>
+  </ul>
+
+  <div class="art-num">08</div>
+  <h2>Cookies</h2>
+  <p>Wij gebruiken uitsluitend functionele cookies die strikt noodzakelijk zijn voor de werking van de dienst:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Cookie</th><th>Doel</th><th>Bewaartermijn</th></tr></thead>
+    <tbody>
+      <tr><td><strong>lgl_user</strong></td><td>Ingelogde status (bevat uitsluitend een gehashte verwijzing naar je account, geen leesbaar e-mailadres)</td><td>30 dagen</td></tr>
+      <tr><td><strong>lgl_known_user</strong></td><td>Onthoudt dat je eerder hebt ingelogd, zodat de juiste welkomstmelding getoond wordt</td><td>1 jaar</td></tr>
+      <tr><td><strong>lgl_lang</strong></td><td>Onthoudt jouw gekozen taal (NL/EN/DE)</td><td>1 jaar</td></tr>
+      <tr><td><strong>Sessiecookie (Flask)</strong></td><td>Tijdelijke beveiliging (CSRF-bescherming) en loginproces</td><td>Browsersessie</td></tr>
+    </tbody>
+  </table></div>
+  <p>Wij plaatsen geen tracking- of advertentiecookies. Voor functionele cookies is geen toestemming vereist.</p>
+
+  <div class="art-num">09</div>
+  <h2>Minderjarigen</h2>
+  <p>Onze dienst is niet gericht op kinderen onder de 16 jaar. Wij verwerken niet bewust persoonsgegevens van minderjarigen. Als je vermoedt dat wij per ongeluk gegevens van een minderjarige hebben ontvangen, neem dan contact met ons op via <a href="mailto:privacy@letsgetlost.fun">privacy@letsgetlost.fun</a>.</p>
+
+  <div class="art-num">10</div>
+  <h2>Wijzigingen</h2>
+  <p>Wij kunnen deze privacyverklaring van tijd tot tijd aanpassen. De meest actuele versie is altijd beschikbaar op letsgetlost.fun/privacy. Wijzigingen worden aangekondigd via de website.</p>
+
+  <div class="art-num">11</div>
+  <h2>Contact</h2>
+  <p>Voor vragen over deze privacyverklaring of het uitoefenen van jouw rechten kun je contact opnemen via <a href="mailto:privacy@letsgetlost.fun">privacy@letsgetlost.fun</a>. De volledige contactgegevens staan in sectie 01.</p>
+
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <span class="footer-logo">Let's Get Lost ✦</span>
+    <div class="footer-links">
+      <a href="/privacy">Privacy</a>
+      <a href="/voorwaarden">Voorwaarden</a>
+    </div>
+  </div>
+  <div class="footer-copy">
+    © 2024–2026 Let's Get Lost · KvK 98744348 · Droge Wijmersweg 5 010, 1693 HP Wervershoof · <a href="mailto:info@letsgetlost.fun">info@letsgetlost.fun</a>
+  </div>
+</footer>
+
+</body>
+</html>

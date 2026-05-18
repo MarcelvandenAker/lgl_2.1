@@ -1,0 +1,29 @@
+{
+  "country": "Nederland",
+  "city": "Wervershoof",
+  "creative_request": "Maak een historische route",
+  "theme": "History",
+  "transport_mode": "pedestrian",
+  "target_duration_min": 60,
+  "start_location": "Droge Wijmersweg 5-010 Wervershoof",
+  "end_strategy": "The starting point"
+}
+
+
+{
+  "country": "Germany",
+  "city": "Berlijn",
+  "creative_request": "Maak een historische route",
+  "theme": "Art Culture",
+  "transport_mode": "pedestrian",
+  "target_duration_min": 60,
+  "start_location": "Edisonstrasse 30 Berlijn",
+  "end_strategy": "The starting point"
+}
+
+TRUNCATE TABLE betalingen;
+TRUNCATE TABLE gebruikers;
+TRUNCATE TABLE login_codes;
+TRUNCATE TABLE login_code_requests;
+TRUNCATE TABLE login_code_attempts;
+TRUNCATE TABLE route_requests;

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thank you! — Let's Get Lost</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-page-title="title_bedankt">
+
+<header class="hero hero--compact">
+  <div class="hero-bg-text">✦</div>
+  <nav class="hero-nav">
+        <div class="lang-dropdown" id="langDropdown">
+            <button class="lang-toggle" onclick="toggleLangDropdown()">
+                <span id="langCurrent">🌐</span> ▾
+            </button>
+            <div class="lang-menu" id="langMenu">
+                <button onclick="setLang('en')">🇬🇧 EN</button>
+                <button onclick="setLang('nl')">🇳🇱 NL</button>
+                <button onclick="setLang('de')">🇩🇪 DE</button>
+            </div>
+        </div>
+  </nav>
+  <div class="hero-eyebrow" data-i18n="hero_eyebrow_bedankt">Payment received</div>
+  <h1 data-i18n="hero_title_bedankt">You're in!</h1>
+  <p class="hero-sub" data-i18n="hero_sub_bedankt">Your adventures can begin.</p>
+</header>
+
+<main class="main--medium">
+  <div class="section-title">
+    <h2 data-i18n="section_confirmation">Confirmation</h2>
+    <div class="rule"></div>
+    <span class="num">01</span>
+  </div>
+
+  <div class="bevestiging">
+    <div class="bevestiging-top">
+      <div class="check-circle">✓</div>
+      <p data-i18n-html="bedankt_payment_received">Your payment has been received and your account is <strong>active</strong>.</p>
+    </div>
+    <div class="bevestiging-body">
+      <p data-i18n="bedankt_thanks">Thank you for your subscription to Let's Get Lost. You'll receive a confirmation email shortly.</p>
+      <div class="summary-strip">
+        <div class="summary-cell">
+          <div class="s-label" data-i18n="bedankt_plan_label">Subscription</div>
+          <div class="s-value">{{ plan_naam }}</div>
+        </div>
+        <div class="summary-cell">
+          <div class="s-label" data-i18n="bedankt_amount_label">Amount</div>
+          <div class="s-value">€ {{ plannen.bedrag.replace(".", ",") }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="/" class="btn-primary">
+    <span>✦</span> <span data-i18n="btn_start_adventure">Start your adventure</span>
+  </a>
+</main>
+
+<script src="{{ url_for('static', filename='lang.js') }}"></script>
+<footer class="page-footer">
+  <span class="footer-copy">© 2024–2026 Let's Get Lost</span>
+  <span class="page-footer__sep">·</span>
+  <span>KvK 98744348</span>
+  <span class="page-footer__sep">·</span>
+  <span>Droge Wijmersweg 5 010, 1693 HP Wervershoof</span>
+  <span class="page-footer__sep">·</span>
+  <a href="mailto:info@letsgetlost.fun">info@letsgetlost.fun</a>
+  <span class="page-footer__sep">·</span>
+  <a href="https://letsgetlost.fun/privacy" target="_blank" data-i18n="footer_privacy">Privacy</a>
+  <span class="page-footer__sep">·</span>
+  <a href="https://letsgetlost.fun/voorwaarden" target="_blank" data-i18n="footer_terms">Voorwaarden</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Algemene voorwaarden — Let's Get Lost</title>
+  <meta name="description" content="Algemene voorwaarden van Let's Get Lost.fun.">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black:   #0d0c0a;
+      --white:   #faf8f4;
+      --warm:    #f2ede3;
+      --sand:    #e8e0d0;
+      --blue:    #5B8DEF;
+      --blue2:   #3A6FD8;
+      --ink:     #1a1a1a;
+      --muted:   #6a6058;
+      --border:  #d8d0c0;
+    }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body { font-family: 'DM Sans', sans-serif; font-weight: 500; background: var(--white); color: var(--ink); min-height: 100vh; overflow-x: clip; }
+
+    nav {
+      position: relative;
+      background: var(--black);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 60px;
+      z-index: 100;
+    }
+    .nav-logo {
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      font-weight: 500;
+      color: rgba(250,248,244,.85);
+      text-decoration: none;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    .nav-logo:hover { color: var(--white); }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-link {
+      font-family: 'DM Sans', sans-serif;
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(250,248,244,.45);
+      text-decoration: none;
+      transition: color .2s;
+      position: relative;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1px;
+      background: var(--blue);
+      transition: width .2s;
+    }
+    .nav-link:hover { color: var(--white); }
+    .nav-link:hover::after { width: 100%; }
+    .nav-link.active { color: var(--blue); }
+    .nav-link.active::after { width: 100%; }
+
+    .page-header {
+      background: var(--black);
+      position: relative;
+      overflow: hidden;
+      padding: 48px 60px 52px;
+    }
+    .page-header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 40%, rgba(91,141,239,.18) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 80% at 10% 80%, rgba(58,111,216,.12) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .page-header-inner { position: relative; max-width: 860px; margin: 0 auto; }
+    .eyebrow {
+      font-size: .68rem;
+      font-weight: 500;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .eyebrow::before {
+      content: '';
+      display: block;
+      width: 28px; height: 1px;
+      background: var(--blue);
+      flex-shrink: 0;
+    }
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 300;
+      color: var(--white);
+      line-height: 1;
+      letter-spacing: -.01em;
+    }
+    h1 em { font-style: italic; color: var(--blue); }
+    .page-meta {
+      margin-top: 14px;
+      font-family: 'DM Mono', monospace;
+      font-size: .68rem;
+      color: rgba(250,248,244,.35);
+      letter-spacing: .06em;
+    }
+
+    .content { max-width: 860px; margin: 0 auto; padding: 56px 60px 100px; }
+    .legal-intro { font-size: .95rem; line-height: 1.8; color: var(--muted); margin-bottom: 2.5rem; }
+    .art-num {
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      color: var(--blue);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      margin-top: 3rem;
+    }
+    h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      color: var(--black);
+      margin-bottom: .8rem;
+    }
+    p { font-size: .9rem; line-height: 1.8; color: var(--muted); margin-bottom: 1rem; }
+    ul { padding-left: 1.4rem; margin-bottom: 1rem; }
+    ul li { font-size: .9rem; line-height: 1.7; color: var(--muted); margin-bottom: .4rem; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { color: var(--blue2); }
+    strong { color: var(--ink); }
+
+    .notice {
+      background: var(--warm);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      border-radius: 0 4px 4px 0;
+      padding: 16px 20px;
+      margin: 1.2rem 0;
+      font-size: .88rem;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+    .notice strong { display: block; margin-bottom: 4px; color: var(--ink); }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1.2rem 0; }
+    .table-wrap table { margin: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th {
+      background: var(--warm);
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: .78rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      font-family: 'DM Sans', sans-serif;
+    }
+    td { padding: 9px 14px; border: 1px solid var(--border); vertical-align: top; color: var(--muted); }
+    tr:nth-child(even) td { background: rgba(242,237,227,.4); }
+
+    footer {
+      background: var(--black);
+      border-top: 1px solid rgba(255,255,255,.07);
+      padding: 36px 60px;
+    }
+    .footer-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-logo {
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      color: rgba(250,248,244,.3);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .footer-links { display: flex; gap: 24px; }
+    footer a {
+      color: rgba(250,248,244,.35);
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    footer a:hover { color: var(--white); }
+    .footer-copy {
+      max-width: 860px;
+      margin: 16px auto 0;
+      font-family: 'DM Mono', monospace;
+      font-size: .62rem;
+      color: rgba(255,255,255,.55);
+      letter-spacing: .06em;
+      text-align: center;
+    }
+    .footer-copy a {
+      color: rgba(255,255,255,.55);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    @media (max-width: 680px) {
+      nav { padding: 16px 20px; }
+      .page-header { padding: 36px 16px 40px; }
+      .content { padding: 32px 16px 80px; }
+      .footer-inner { flex-direction: column; text-align: center; }
+      .footer-links { justify-content: center; }
+      footer { padding: 28px 16px; }
+      td, th { padding: 8px 10px; font-size: .82rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-logo">Let's Get Lost</a>
+  <div class="nav-links">
+    <a href="/privacy" class="nav-link">Privacy</a>
+    <a href="/voorwaarden" class="nav-link active">Voorwaarden</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="eyebrow">Juridisch</div>
+    <h1>Algemene <em>voorwaarden</em></h1>
+    <div class="page-meta">Versie 1.1 &nbsp;·&nbsp; Ingangsdatum: 15 mei 2026 &nbsp;·&nbsp; Let's Get Lost.fun</div>
+  </div>
+</div>
+
+<div class="content">
+
+  <p class="legal-intro">Deze algemene voorwaarden zijn van toepassing op alle overeenkomsten tussen Let's Get Lost (hierna: wij, ons) en de gebruiker (hierna: jij, je) met betrekking tot de dienst Let's Get Lost.fun, bereikbaar via letsgetlost.fun en app.letsgetlost.fun.</p>
+
+  <div class="art-num">01</div>
+  <h2>Definities</h2>
+  <ul>
+    <li><strong>Dienst</strong> — de webapplicatie Let's Get Lost.fun, waarmee gebruikers AI-gegenereerde wandel- en fietsroutes kunnen opvragen.</li>
+    <li><strong>Toegangspas</strong> — een eenmalig betaalde, tijdgebonden toegang tot de dienst (zie artikel 4).</li>
+    <li><strong>Gebruiker</strong> — iedere natuurlijke persoon die gebruikmaakt van de dienst.</li>
+    <li><strong>Route</strong> — een door de dienst gegenereerde, thematische wandel- of fietsroute inclusief beschrijvingen van tussenstops.</li>
+  </ul>
+
+  <div class="art-num">02</div>
+  <h2>Toepasselijkheid</h2>
+  <p>Door gebruik te maken van de dienst of een betaling te verrichten, ga je akkoord met deze algemene voorwaarden. Afwijkende voorwaarden zijn slechts van toepassing indien wij deze uitdrukkelijk schriftelijk hebben aanvaard.</p>
+  <p>Wij behouden ons het recht voor deze voorwaarden te wijzigen. De meest actuele versie is altijd beschikbaar op letsgetlost.fun/voorwaarden.</p>
+
+  <div class="art-num">03</div>
+  <h2>De dienst</h2>
+  <p>Let's Get Lost.fun genereert op verzoek thematische wandel- en fietsroutes met behulp van kunstmatige intelligentie (Mistral AI) en kaartdata (HERE Technologies). De routes zijn bedoeld als inspiratie en verkenningshulp.</p>
+  <div class="notice">
+    <strong>Geen navigatiegarantie</strong>
+    De gegenereerde routes zijn informatief van aard. Wij garanderen niet dat alle tussenstops op het moment van bezoek toegankelijk, open of ongewijzigd zijn. Gebruik de routes altijd in combinatie met eigen oordeel en gezond verstand.
+  </div>
+  <p>De dienst is beschikbaar in het Nederlands, Engels en Duits. Routes worden gegenereerd voor steden wereldwijd, afhankelijk van beschikbare kaart- en locatiedata.</p>
+
+  <div class="art-num">04</div>
+  <h2>Toegang &amp; betaling</h2>
+  <p>Toegang tot de dienst wordt verleend via een eenmalige, tijdgebonden Toegangspas. Er is geen abonnement, geen automatische verlenging en geen verborgen kosten.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Toegangspas</th><th>Geldigheid</th><th>Max. routes</th><th>Prijs</th></tr></thead>
+    <tbody>
+      <tr><td>Exploration Hour</td><td>1 uur</td><td>2 routes</td><td>€ 1,99</td></tr>
+      <tr><td>Discovery Day</td><td>24 uur</td><td>4 routes/uur</td><td>€ 2,99</td></tr>
+      <tr><td>City Week</td><td>7 dagen</td><td>4 routes/uur</td><td>€ 4,99</td></tr>
+      <tr><td>Adventurous Month</td><td>30 dagen</td><td>4 routes/uur</td><td>€ 7,99</td></tr>
+    </tbody>
+  </table></div>
+  <p>Betalingen verlopen via Mollie. Alle prijzen zijn inclusief btw. Na een geslaagde betaling ontvang je per e-mail een bevestiging en kun je direct inloggen via de loginpagina om toegang te krijgen tot de dienst.</p>
+  <p>De geldigheidsperiode van een Toegangspas gaat in op het moment van activering (eerste gebruik na betaling) en eindigt automatisch na afloop van de periode. Ongebruikte routes vervallen zonder restitutie.</p>
+
+  <div class="art-num">05</div>
+  <h2>Herroepingsrecht</h2>
+  <p>Op grond van artikel 6:230p sub e BW geldt voor digitale diensten die op verzoek van de consument onmiddellijk worden gestart, geen herroepingsrecht — mits de consument hier vooraf uitdrukkelijk mee heeft ingestemd en heeft erkend dat het herroepingsrecht daarmee vervalt.</p>
+  <div class="notice">
+    <strong>Wat dit betekent in de praktijk</strong>
+    Door het aanvinken van de akkoordverklaring en vervolgens te betalen stem je uitdrukkelijk in met de directe uitvoering van de dienst en het vervallen van het herroepingsrecht.
+  </div>
+  <p>Bij technische problemen aan onze kant die ertoe leiden dat je de dienst niet kunt gebruiken, neem dan contact op via <a href="mailto:support@letsgetlost.fun">support@letsgetlost.fun</a>. Wij beoordelen dergelijke gevallen per situatie en zoeken naar een passende oplossing.</p>
+
+  <div class="art-num">06</div>
+  <h2>Correct gebruik</h2>
+  <p>Je mag de dienst uitsluitend gebruiken voor persoonlijke, niet-commerciële doeleinden. Het is niet toegestaan om:</p>
+  <ul>
+    <li>de dienst te gebruiken voor het systematisch genereren van routes voor commerciële wederverkoop;</li>
+    <li>geautomatiseerde verzoeken te sturen (bots, scrapers);</li>
+    <li>beveiligingsmaatregelen te omzeilen of te proberen te omzeilen;</li>
+    <li>de dienst te gebruiken op een wijze die de werking ervan verstoort of schaadt.</li>
+  </ul>
+  <p>Bij misbruik behouden wij het recht voor de toegang zonder restitutie te beëindigen.</p>
+
+  <div class="art-num">07</div>
+  <h2>Beschikbaarheid</h2>
+  <p>Wij streven naar een zo hoog mogelijke beschikbaarheid van de dienst, maar garanderen geen ononderbroken werking. Gepland onderhoud, storingen bij derde partijen (zoals HERE of Mistral AI) of overmachtsituaties kunnen de dienst tijdelijk onbeschikbaar maken.</p>
+  <p>Wij zijn niet aansprakelijk voor schade als gevolg van tijdelijke onbeschikbaarheid. Bij langdurige uitval communiceren wij dit via de website.</p>
+
+  <div class="art-num">08</div>
+  <h2>Aansprakelijkheid</h2>
+  <p>De door Let's Get Lost gegenereerde routes zijn gebaseerd op AI-modellen en openbare kaartdata. Wij zijn niet aansprakelijk voor:</p>
+  <ul>
+    <li>onnauwkeurigheden in gegenereerde routes of beschrijvingen;</li>
+    <li>schade, letsel of verlies als gevolg van het volgen van een route;</li>
+    <li>gewijzigde omstandigheden ter plaatse (gesloten locaties, wegwerkzaamheden, etc.);</li>
+    <li>schade veroorzaakt door storingen bij derde partijen (HERE, Mistral AI, Mollie, Brevo).</li>
+  </ul>
+  <p>Onze totale aansprakelijkheid is in alle gevallen beperkt tot het door jou betaalde bedrag voor de betreffende Toegangspas.</p>
+
+  <div class="art-num">09</div>
+  <h2>Intellectueel eigendom</h2>
+  <p>Alle intellectuele eigendomsrechten op de dienst, de software, het ontwerp en de merknaam Let's Get Lost.fun berusten bij Let's Get Lost.</p>
+  <p>De gegenereerde routes zijn bedoeld voor persoonlijk gebruik. Je mag een route delen met anderen voor niet-commerciële doeleinden, mits je de bron vermeldt. Commercieel gebruik van gegenereerde routes is niet toegestaan zonder onze uitdrukkelijke toestemming.</p>
+
+  <div class="art-num">10</div>
+  <h2>Toepasselijk recht &amp; geschillen</h2>
+  <p>Op deze voorwaarden is Nederlands recht van toepassing. Geschillen worden bij voorkeur in onderling overleg opgelost. Indien dat niet lukt, worden geschillen voorgelegd aan de bevoegde rechter in Nederland.</p>
+  <p>Als consument kun je ook een klacht indienen via het Europees ODR-platform voor online geschillenbeslechting (<a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener">ec.europa.eu/consumers/odr</a>).</p>
+
+  <div class="art-num">11</div>
+  <h2>Wijzigingen</h2>
+  <p>Wij kunnen deze voorwaarden wijzigen. Wijzigingen worden minimaal 14 dagen van tevoren aangekondigd via de website. Bij voortgezet gebruik na de ingangsdatum van de gewijzigde voorwaarden ga je akkoord met de nieuwe versie.</p>
+
+  <div class="art-num">12</div>
+  <h2>Contact</h2>
+  <ul>
+    <li>Organisatie: Let's Get Lost</li>
+    <li>KvK-nummer: 98744348</li>
+    <li>Adres: Droge Wijmersweg 5 010, 1693 HP Wervershoof, Nederland</li>
+    <li>E-mail: <a href="mailto:support@letsgetlost.fun">support@letsgetlost.fun</a></li>
+  </ul>
+
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <span class="footer-logo">Let's Get Lost ✦</span>
+    <div class="footer-links">
+      <a href="/privacy">Privacy</a>
+      <a href="/voorwaarden">Voorwaarden</a>
+    </div>
+  </div>
+  <div class="footer-copy">
+    © 2024–2026 Let's Get Lost · KvK 98744348 · Droge Wijmersweg 5 010, 1693 HP Wervershoof · <a href="mailto:info@letsgetlost.fun">info@letsgetlost.fun</a>
+  </div>
+</footer>
+
+</body>
+</html>

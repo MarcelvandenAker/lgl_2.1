@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <link rel="apple-touch-icon" href="/icons/lgl-icon-512.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/icons/lgl_icon-512.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/lgl_icon-192.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Let's Get Lost — Ontdek jouw route</title>
+  <meta name="description" content="AI-gegenereerde thematische wandel- en fietsroutes voor Europese steden.">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ══ DESIGN TOKENS — gedeeld met app (style.css) ══════════════════ */
+    :root {
+      --black:   #0d0c0a;
+      --white:   #faf8f4;
+      --warm:    #f2ede3;
+      --sand:    #e8e0d0;
+      --blue:    #5B8DEF;
+      --blue2:   #3A6FD8;
+      --ink:     #1a1a1a;
+      --muted:   #6a6058;
+      --border:  #d8d0c0;
+      /* donkere varianten voor hero/dark-sections */
+      --border-dark:   rgba(255,255,255,0.10);
+      --surface-dark:  rgba(255,255,255,0.04);
+      --muted-dark:    rgba(255,255,255,0.45);
+    }
+
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      background: var(--white);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    /* ══ NAV ═══════════════════════════════════════════════════════════ */
+    .site-nav {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 48px;
+      z-index: 10;
+    }
+    .nav-logo {
+      font-family: 'DM Mono', monospace;
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--white);
+      text-decoration: none;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      opacity: .85;
+      transition: opacity .2s;
+    }
+    .nav-logo:hover { opacity: 1; }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-link {
+      font-family: 'DM Sans', sans-serif;
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted-dark);
+      text-decoration: none;
+      transition: color .2s;
+      position: relative;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1px;
+      background: var(--blue);
+      transition: width .2s;
+    }
+    .nav-link:hover { color: var(--white); }
+    .nav-link:hover::after { width: 100%; }
+    .nav-link.open-app {
+      color: var(--blue);
+      border: 1px solid rgba(91,141,239,.35);
+      padding: 5px 14px;
+      border-radius: 3px;
+      transition: color .2s, background .2s, border-color .2s;
+    }
+    .nav-link.open-app::after { display: none; }
+    .nav-link.open-app:hover { color: #fff; background: var(--blue); border-color: var(--blue); }
+    .lang-switcher { display: flex; gap: 4px; align-items: center; }
+    .lang-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .08em;
+      color: rgba(255,255,255,.35);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 3px 7px;
+      border-radius: 3px;
+      transition: color .2s, background .2s;
+    }
+    .lang-btn:hover { color: var(--white); }
+    .lang-btn.active { color: var(--white); background: rgba(255,255,255,.08); }
+
+    /* ══ HERO (donker — van marketing) ════════════════════════════════ */
+    .hero {
+      background: var(--black);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 32px 64px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 60% 40%, rgba(91,141,239,.14) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 80% at 20% 80%, rgba(58,111,216,.08) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .hero-bg-text {
+      position: absolute;
+      right: -2vw; top: 50%;
+      transform: translateY(-50%);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 55vw;
+      font-weight: 300;
+      color: rgba(255,255,255,.018);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 700px;
+      animation: fadeUp .8s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero-eyebrow {
+      font-size: .68rem;
+      font-weight: 500;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      animation: fadeUp .8s .1s ease both;
+    }
+    .hero-eyebrow::before,
+    .hero-eyebrow::after {
+      content: '';
+      display: block;
+      width: 28px; height: 1px;
+      background: var(--blue);
+      flex-shrink: 0;
+    }
+    /* Hero h1: Cormorant Garamond — zoals de app */
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      font-weight: 300;
+      line-height: 1.0;
+      letter-spacing: -.01em;
+      color: var(--white);
+      margin-bottom: 24px;
+      animation: fadeUp .8s .2s ease both;
+    }
+    .hero h1 em { font-style: italic; color: var(--blue); }
+    .hero-sub {
+      font-size: clamp(.9rem, 2vw, 1.05rem);
+      font-weight: 400;
+      color: var(--muted-dark);
+      line-height: 1.75;
+      max-width: 500px;
+      margin: 0 auto 40px;
+      animation: fadeUp .8s .3s ease both;
+    }
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--blue);
+      color: #fff;
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 600;
+      padding: 14px 32px;
+      border-radius: 4px;
+      letter-spacing: .03em;
+      transition: opacity .2s, transform .2s;
+      animation: fadeUp .8s .4s ease both;
+    }
+    .hero-cta:hover { opacity: .88; transform: translateY(-2px); }
+    .hero-scroll {
+      position: absolute;
+      bottom: 32px; left: 50%;
+      transform: translateX(-50%);
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: fadeUp 1s .8s ease both;
+    }
+    .hero-scroll::after {
+      content: '';
+      width: 1px; height: 40px;
+      background: rgba(255,255,255,.25);
+      animation: scrollLine 1.8s ease infinite;
+    }
+    @keyframes scrollLine {
+      0%   { transform: scaleY(0); transform-origin: top; }
+      50%  { transform: scaleY(1); transform-origin: top; }
+      51%  { transform: scaleY(1); transform-origin: bottom; }
+      100% { transform: scaleY(0); transform-origin: bottom; }
+    }
+
+    /* ══ LICHTE SECTIES (body — app-stijl) ════════════════════════════ */
+    .section {
+      padding: 88px 48px;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 14px;
+    }
+
+    /* Section-title: Cormorant + rule + num — gecombineerd */
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    .section-title h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 300;
+      color: var(--ink);
+      line-height: 1.1;
+      letter-spacing: -.01em;
+    }
+    .section-title h2 em { font-style: italic; color: var(--blue); }
+    .rule { flex: 1; height: 1px; background: var(--border); }
+    .num {
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      color: var(--muted);
+      letter-spacing: .06em;
+      flex-shrink: 0;
+    }
+
+    .divider { height: 1px; background: var(--border); max-width: 1040px; margin: 0 auto; }
+
+    /* ══ STEPS (lichte achtergrond, app-border) ═════════════════════ */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border: 1px solid var(--border);
+    }
+    .step {
+      padding: 36px 32px;
+      border-right: 1px solid var(--border);
+      background: var(--white);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity .5s ease, transform .5s ease;
+    }
+    .step:last-child { border-right: none; }
+    .step.visible { opacity: 1; transform: translateY(0); }
+    .step-num {
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      letter-spacing: .1em;
+      color: var(--blue);
+      margin-bottom: 20px;
+    }
+    .step h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+    .step p {
+      font-size: .88rem;
+      color: var(--muted);
+      line-height: 1.7;
+      font-weight: 400;
+    }
+
+    /* ══ FEATURES (lichte achtergrond) ═════════════════════════════ */
+    .features { padding: 88px 48px; background: var(--warm); }
+    .features-inner { max-width: 1040px; margin: 0 auto; }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0;
+      margin-top: 40px;
+      border: 1px solid var(--border);
+    }
+    .feature-item {
+      padding: 32px 36px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--white);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity .5s ease, transform .5s ease;
+    }
+    .feature-item:nth-child(2n) { border-right: none; }
+    .feature-item:nth-child(3),
+    .feature-item:nth-child(4) { border-bottom: none; }
+    .feature-item.visible { opacity: 1; transform: translateY(0); }
+    .feature-icon { font-size: 1.4rem; margin-bottom: 14px; }
+    .feature-item h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+    .feature-item p {
+      font-size: .85rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ══ PRICING (donker — van marketing) ══════════════════════════ */
+    .pricing {
+      background: var(--black);
+      padding: 88px 48px;
+    }
+    .pricing-inner { max-width: 1040px; margin: 0 auto; }
+    .pricing .section-title h2 { color: var(--white); }
+    .pricing .section-label { color: var(--blue); }
+    .pricing .rule { background: var(--border-dark); }
+    .pricing .num { color: rgba(255,255,255,.25); }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      margin: 40px 0 24px;
+      border: 1px solid var(--border-dark);
+    }
+    .plan-card {
+      background: var(--surface-dark);
+      border-right: 1px solid var(--border-dark);
+      border-bottom: 1px solid var(--border-dark);
+      padding: 32px 28px 28px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity .5s ease, transform .5s ease;
+    }
+    .plan-card:nth-child(2n) { border-right: none; }
+    .plan-card:nth-child(3),
+    .plan-card:nth-child(4) { border-bottom: none; }
+    .plan-card.visible { opacity: 1; transform: translateY(0); }
+    .plan-card.featured { border-color: var(--blue); background: rgba(91,141,239,.06); }
+    .plan-badge-popular {
+      position: absolute;
+      top: -11px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--blue);
+      color: #fff;
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 3px 12px;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+    .plan-name {
+      font-family: 'DM Mono', monospace;
+      font-size: .7rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.4);
+      margin-bottom: 10px;
+    }
+    /* Prijs: Cormorant — zoals app (.prijs-bedrag) */
+    .plan-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--white);
+      margin-bottom: 0;
+    }
+    .plan-price sup {
+      font-size: 1.4rem;
+      vertical-align: super;
+      font-weight: 300;
+      color: var(--blue);
+    }
+    .plan-period {
+      font-family: 'DM Sans', sans-serif;
+      font-size: .78rem;
+      color: rgba(255,255,255,.35);
+      margin-top: 6px;
+      margin-bottom: 24px;
+    }
+    .plan-features {
+      list-style: none;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 28px;
+      padding: 0;
+    }
+    .plan-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .85rem;
+      color: rgba(255,255,255,.6);
+      line-height: 1.4;
+    }
+    .plan-features li::before {
+      content: '';
+      display: block;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--blue);
+      flex-shrink: 0;
+      margin-top: 7px;
+    }
+    .plan-cta {
+      display: block;
+      text-align: center;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .82rem;
+      font-weight: 500;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 13px 20px;
+      width: 100%;
+      border: 1px solid rgba(255,255,255,.2);
+      background: transparent;
+      color: var(--white);
+      text-decoration: none;
+      cursor: pointer;
+      transition: background .2s, border-color .2s;
+      border-radius: 3px;
+    }
+    .plan-cta:hover { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.4); }
+    .plan-card.featured .plan-cta { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .plan-card.featured .plan-cta:hover { opacity: .88; }
+
+    /* ── Feature tooltip ── */
+    .feature-tip { position: relative; display: inline-flex; align-items: center; gap: 5px; }
+    .tip-icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 15px; height: 15px; border-radius: 50%; border: 1px solid currentColor;
+      font-size: .65rem; font-style: normal; opacity: .55; cursor: pointer;
+      flex-shrink: 0; line-height: 1;
+    }
+    .tip-popup {
+      display: none; position: absolute; bottom: calc(100% + 8px);
+      left: 50%; transform: translateX(-50%); z-index: 200;
+      background: #0d0c0a; border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px; padding: 8px; width: 200px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    }
+    .tip-popup img { width: 100%; border-radius: 4px; display: block; }
+    .tip-popup::after {
+      content: ''; position: absolute; top: 100%; left: 50%;
+      transform: translateX(-50%); border: 6px solid transparent;
+      border-top-color: rgba(255,255,255,.12);
+    }
+    .feature-tip:hover .tip-popup,
+    .feature-tip:focus-within .tip-popup { display: block; }
+
+    /* ── Feature tooltip ── */
+    .feature-tip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tip-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      font-size: .65rem;
+      font-style: normal;
+      opacity: .55;
+      cursor: pointer;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .tip-popup {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      background: #0d0c0a;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px;
+      padding: 8px;
+      width: 200px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    }
+    .tip-popup img { width: 100%; border-radius: 4px; display: block; }
+    .tip-popup::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: rgba(255,255,255,.12);
+    }
+    .feature-tip:hover .tip-popup,
+    .feature-tip:focus-within .tip-popup { display: block; }
+
+    /* ══ EU SECTION (licht — app-warm) ═════════════════════════════ */
+    .eu-section {
+      border-top: 1px solid var(--border);
+      padding: 72px 48px;
+      text-align: center;
+      background: var(--warm);
+    }
+    .eu-inner { max-width: 640px; margin: 0 auto; }
+    .eu-inner .section-label { text-align: center; margin-bottom: 14px; }
+    .eu-inner h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 300;
+      color: var(--ink);
+      margin-bottom: 16px;
+      letter-spacing: -.01em;
+    }
+    .eu-inner h2 em { font-style: italic; color: var(--blue); }
+    .eu-inner p {
+      font-size: .9rem;
+      color: var(--muted);
+      line-height: 1.75;
+      margin-top: 16px;
+    }
+    .eu-stack {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 28px;
+    }
+    .eu-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 20px;
+    }
+
+    /* ══ ABOUT (licht) ══════════════════════════════════════════════ */
+    .about-section {
+      padding: 88px 48px;
+      max-width: 680px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .about-section h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 300;
+      color: var(--ink);
+      letter-spacing: -.01em;
+      margin-top: 12px;
+    }
+    .about-section h2 em { font-style: italic; color: var(--blue); }
+    .about-section p {
+      font-size: .95rem;
+      color: var(--muted);
+      line-height: 1.8;
+      margin-top: 20px;
+    }
+
+    /* ══ FOOTER (donker — consistent met app-hero) ══════════════════ */
+    footer {
+      background: var(--black);
+      border-top: 1px solid var(--border-dark);
+      padding: 36px 48px;
+    }
+    .footer-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-logo {
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      color: rgba(255,255,255,.45);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .footer-links { display: flex; gap: 24px; }
+    footer a {
+      color: rgba(255,255,255,.55);
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    footer a:hover { color: var(--white); }
+    .footer-copy {
+      font-family: 'DM Mono', monospace;
+      font-size: .62rem;
+      letter-spacing: .06em;
+      color: rgba(255,255,255,.55);
+    }
+
+    /* ══ RESPONSIVE ══════════════════════════════════════════════════ */
+    @media (max-width: 900px) {
+      .steps { grid-template-columns: 1fr; }
+      .step { border-right: none; border-bottom: 1px solid var(--border); }
+      .step:last-child { border-bottom: none; }
+      .pricing-grid { grid-template-columns: 1fr 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      .feature-item { border-right: none; }
+      .site-nav { padding: 20px 24px; }
+      .nav-links { gap: 14px; }
+    }
+    @media (max-width: 600px) {
+      .hero { padding: 80px 20px 56px; }
+      .section { padding: 56px 20px; }
+      .features { padding: 56px 20px; }
+      .pricing { padding: 56px 20px; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .plan-card { border-right: none; border-bottom: 1px solid var(--border-dark); }
+      .plan-card:last-child { border-bottom: none; }
+      .eu-section { padding: 56px 20px; }
+      .about-section { padding: 56px 20px; }
+      footer { padding: 28px 20px; }
+      .footer-inner { flex-direction: column; text-align: center; }
+      .footer-links { justify-content: center; }
+      .nav-link.open-app { display: none; }
+      .section-title { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-bg-text">✦</div>
+  <nav class="site-nav">
+    <a href="#" class="nav-logo">Let's Get Lost</a>
+    <div class="nav-links">
+      <a href="#hoe-werkt-het" class="nav-link" data-i18n="nav_how"></a>
+      <a href="#prijzen" class="nav-link" data-i18n="nav_pricing"></a>
+      <a href="#over-ons" class="nav-link" data-i18n="nav_about"></a>
+      <a href="#" class="nav-link open-app" data-i18n="nav_open_app" id="nav-open-app-link"></a>
+      <div class="lang-switcher">
+        <button class="lang-btn" onclick="setLang('nl')">NL</button>
+        <button class="lang-btn" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" onclick="setLang('de')">DE</button>
+      </div>
+    </div>
+  </nav>
+  <div class="hero-content">
+    <div class="hero-eyebrow" data-i18n="hero_eyebrow"></div>
+    <h1 data-i18n-html="hero_title"></h1>
+    <p class="hero-sub" data-i18n="hero_sub"></p>
+    <a href="#" class="hero-cta" data-i18n="hero_cta" id="hero-cta-link"></a>
+  </div>
+  <div class="hero-scroll" data-i18n="scroll_label"></div>
+</section>
+
+<section class="section" id="hoe-werkt-het">
+  <div class="section-title">
+    <h2 data-i18n-html="how_title"></h2>
+    <div class="rule"></div>
+    <span class="num">01</span>
+  </div>
+  <div class="section-label" data-i18n="how_label" style="margin-bottom:28px;"></div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h3 data-i18n="step1_title"></h3>
+      <p data-i18n="step1_text"></p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h3 data-i18n="step2_title"></h3>
+      <p data-i18n="step2_text"></p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h3 data-i18n="step3_title"></h3>
+      <p data-i18n="step3_text"></p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="features">
+  <div class="features-inner">
+    <div class="section-title">
+      <h2 data-i18n-html="why_title"></h2>
+      <div class="rule"></div>
+      <span class="num">02</span>
+    </div>
+    <div class="section-label" data-i18n="why_label" style="margin-bottom:0; margin-top:-28px;"></div>
+    <div class="features-grid">
+      <div class="feature-item"><div class="feature-icon">🗺️</div><h3 data-i18n="feat1_title"></h3><p data-i18n="feat1_text"></p></div>
+      <div class="feature-item"><div class="feature-icon">⚡</div><h3 data-i18n="feat2_title"></h3><p data-i18n="feat2_text"></p></div>
+      <div class="feature-item"><div class="feature-icon">🚶</div><h3 data-i18n="feat3_title"></h3><p data-i18n="feat3_text"></p></div>
+      <div class="feature-item"><div class="feature-icon">🇪🇺</div><h3 data-i18n="feat4_title"></h3><p data-i18n="feat4_text"></p></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="pricing" id="prijzen">
+  <div class="pricing-inner">
+    <div class="section-title">
+      <h2 data-i18n-html="pricing_title"></h2>
+      <div class="rule"></div>
+      <span class="num">03</span>
+    </div>
+    <div class="section-label" data-i18n="pricing_label" style="margin-bottom:0; margin-top:-28px;"></div>
+    <div class="pricing-grid">
+      <div class="plan-card">
+        <div class="plan-name">Exploration Hour</div>
+        <div class="plan-price"><sup>€</sup>1.99</div>
+        <div class="plan-period" data-i18n="plan_tier1_period"></div>
+        <ul class="plan-features">
+          <li data-i18n="plan_tier1_f1"></li><li data-i18n="plan_tier1_f2"></li>
+          <li data-i18n="plan_tier1_f3"></li><li data-i18n="plan_tier1_f4"></li>
+          <li data-i18n="plan_tier1_f5"></li>
+        </ul>
+        <a href="#" class="plan-cta app-link" data-i18n="plan_cta_tier1" data-plan="tier1"></a>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Discovery Day</div>
+        <div class="plan-price"><sup>€</sup>2.99</div>
+        <div class="plan-period" data-i18n="plan_tier2_period"></div>
+        <ul class="plan-features">
+          <li data-i18n="plan_tier2_f1"></li><li data-i18n="plan_tier2_f2"></li>
+          <li data-i18n="plan_tier2_f3"></li><li data-i18n="plan_tier2_f4"></li>
+          <li data-i18n="plan_tier2_f5"></li>
+        </ul>
+        <a href="#" class="plan-cta app-link" data-i18n="plan_cta_tier2" data-plan="tier2"></a>
+      </div>
+      <div class="plan-card featured">
+        <div class="plan-badge-popular" data-i18n="plan_popular"></div>
+        <div class="plan-name">City Week</div>
+        <div class="plan-price"><sup>€</sup>4.99</div>
+        <div class="plan-period" data-i18n="plan_tier3_period"></div>
+        <ul class="plan-features">
+          <li data-i18n="plan_tier3_f1"></li><li data-i18n="plan_tier3_f2"></li>
+          <li data-i18n="plan_tier3_f3"></li><li data-i18n="plan_tier3_f4"></li>
+          <li data-i18n="plan_tier3_f5"></li>
+          <li><span class="feature-tip"><span data-i18n="plan_tier3_f6"></span><i class="tip-icon" tabindex="0">i</i><span class="tip-popup"><img src="data:image/png;base64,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" alt="Mijn routes"></span></span></li>
+        </ul>
+        <a href="#" class="plan-cta app-link" data-i18n="plan_cta_tier3" data-plan="tier3"></a>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Adventurous Month</div>
+        <div class="plan-price"><sup>€</sup>7.99</div>
+        <div class="plan-period" data-i18n="plan_tier4_period"></div>
+        <ul class="plan-features">
+          <li data-i18n="plan_tier4_f1"></li><li data-i18n="plan_tier4_f2"></li>
+          <li data-i18n="plan_tier4_f3"></li><li data-i18n="plan_tier4_f4"></li>
+          <li data-i18n="plan_tier4_f5"></li>
+          <li><span class="feature-tip"><span data-i18n="plan_tier4_f6"></span><i class="tip-icon" tabindex="0">i</i><span class="tip-popup"><img src="data:image/png;base64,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" alt="Mijn routes"></span></span></li>
+        </ul>
+        <a href="#" class="plan-cta app-link" data-i18n="plan_cta_tier4" data-plan="tier4"></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="eu-section">
+  <div class="eu-inner">
+    <div class="section-label" data-i18n="eu_label"></div>
+    <h2 data-i18n-html="eu_title"></h2>
+    <p data-i18n="eu_text"></p>
+    <div class="eu-stack">
+      <span class="eu-tag">Mistral AI</span>
+      <span class="eu-tag">HERE</span>
+      <span class="eu-tag">Mollie</span>
+    </div>
+  </div>
+</section>
+
+<section class="about-section" id="over-ons">
+  <div class="section-label" data-i18n="about_label"></div>
+  <h2 data-i18n-html="about_title"></h2>
+  <p data-i18n="about_text"></p>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">Let's Get Lost ✦</div>
+    <div class="footer-links">
+      <a href="#prijzen" data-i18n="footer_pricing"></a>
+      <a href="mailto:info@letsgetlost.fun" data-i18n="footer_contact"></a>
+      <a href="/privacy" data-i18n="footer_privacy"></a>
+      <a href="/voorwaarden" data-i18n="footer_terms"></a>
+    </div>
+    <div class="footer-copy">
+      © 2024–2026 Let's Get Lost · KvK 98744348 · Droge Wijmersweg 5 010, 1693 HP Wervershoof · <a href="mailto:info@letsgetlost.fun">info@letsgetlost.fun</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+function appUrl(plan) {
+  const lang = localStorage.getItem('lgl_lang_marketing') || 'nl';
+  let url = 'https://app.letsgetlost.fun?lang=' + lang;
+  if (plan) url += '&plan=' + plan;
+  return url;
+}
+function updateAppLinks() {
+  const heroCta = document.getElementById('hero-cta-link');
+  if (heroCta) heroCta.href = appUrl();
+  const navApp = document.getElementById('nav-open-app-link');
+  if (navApp) navApp.href = appUrl();
+  document.querySelectorAll('.app-link').forEach(l => { l.href = appUrl(l.dataset.plan); });
+}
+
+const T = {
+  nl: {
+    nav_how:"Hoe het werkt", nav_pricing:"Prijzen", nav_about:"Over ons", nav_open_app:"Open de app ↗",
+    hero_eyebrow:"AI-gegenereerde stadsroutes",
+    hero_title:"Verdwaal met <em>een plan</em>",
+    hero_sub:"Geen rondleiding. Geen gids. Gewoon een route die bij jou past — en de vrijheid om te ontdekken wat je tegenkomt.",
+    hero_cta:"✦ Start je avontuur", scroll_label:"Scroll",
+    how_label:"Hoe het werkt", how_title:"In drie stappen op <em>avontuur</em>",
+    step1_title:"Vertel ons je situatie", step1_text:"Geef je startlocatie op, kies je vervoersmiddel — lopen of fietsen — en geef aan hoeveel tijd je hebt.",
+    step2_title:"Kies je thema", step2_text:"Van geschiedenis en kunst tot lokale sfeer of een verrassingsroute — jij bepaalt de toon van je avontuur.",
+    step3_title:"Ga op pad", step3_text:"Je krijgt een unieke route met bijzondere stops. Navigeer via HERE WeGo of Google Maps.",
+    why_label:"Waarom Let's Get Lost", why_title:"Gebouwd voor <em>echte ontdekkers</em>",
+    feat1_title:"Thematische routes", feat1_text:"Geen generieke toeristenroutes. Kies een thema en ontdek de stad op een manier die bij je past.",
+    feat2_title:"Gegenereerd in seconden", feat2_text:"AI maakt een unieke route op maat. Geen account nodig, geen wachtwoord.",
+    feat3_title:"Wandelen & fietsen", feat3_text:"Routes afgestemd op jouw tempo en vervoersmiddel, met realistische afstanden en tijdsinschattingen.",
+    feat4_title:"Primair Europees", feat4_text:"We kozen bewust voor Europese providers. Voor navigatie bieden we zowel HERE WeGo (EU) als Google Maps aan.",
+    pricing_label:"Prijzen", pricing_title:"Geen abonnement. <em>Geen gedoe.</em>", plan_popular:"Populair",
+    plan_tier1_period:"1 uur geldig — eenmalige betaling",
+    plan_tier1_f1:"Maximaal 2 routes", plan_tier1_f2:"Stap-voor-stap navigatie",
+    plan_tier1_f3:"Geldig 1 uur na betaling", plan_tier1_f4:"Geen automatische verlenging", plan_tier1_f5:"Geen verborgen kosten",
+    plan_cta_tier1:"Probeer het uit →",
+    plan_tier2_period:"Geldig 24 uur — eenmalige betaling",
+    plan_tier2_f1:"Tot 4 routes per uur", plan_tier2_f2:"Stap-voor-stap navigatie",
+    plan_tier2_f3:"Geldig 24 uur na betaling", plan_tier2_f4:"Geen automatische verlenging", plan_tier2_f5:"Geen verborgen kosten",
+    plan_cta_tier2:"Kies Discovery Day →",
+    plan_tier3_period:"Geldig 7 dagen — eenmalige betaling",
+    plan_tier3_f1:"Tot 4 routes per uur", plan_tier3_f2:"Stap-voor-stap navigatie",
+    plan_tier3_f3:"Geldig 7 dagen na betaling", plan_tier3_f4:"Geen automatische verlenging", plan_tier3_f5:"Geen verborgen kosten", plan_tier3_f6:"Sla maximaal 4 routes op",
+    plan_cta_tier3:"Kies City Week →",
+    plan_tier4_period:"Geldig 30 dagen — eenmalige betaling",
+    plan_tier4_f1:"Tot 4 routes per uur", plan_tier4_f2:"Stap-voor-stap navigatie",
+    plan_tier4_f3:"Geldig 30 dagen na betaling", plan_tier4_f4:"Geen automatische verlenging", plan_tier4_f5:"Geen verborgen kosten", plan_tier4_f6:"Sla maximaal 4 routes op",
+    plan_cta_tier4:"Kies Adventurous Month →",
+    eu_label:"Bewust Europees", eu_title:"Gebouwd op <em>EU-technologie</em>",
+    eu_text:"We kozen bewust voor Europese providers. Jouw data blijft op Europese servers, betalingen gaan via een Europese betaaldienst en de AI die je routes genereert is Europees. Voor navigatie bieden we zowel HERE WeGo (EU) als Google Maps aan — jij kiest.",
+    about_label:"Over ons", about_title:"Een vader en dochter die zich afvroegen: <em>wat als verdwalen het punt was?</em>",
+    about_text:"Wat begon als een simpele vraag — is dit überhaupt te bouwen? — werd een reis op zich. We bouwen Let's Get Lost omdat we zelf zo'n app wilden. Eentje die niet de bekende plekken aanwijst, maar je helpt de stad te proeven. Let's Get Lost maakt deel uit van AkerDrone.",
+    footer_pricing:"Prijzen", footer_contact:"Contact", footer_privacy:"Privacy", footer_terms:"Voorwaarden"
+  },
+  en: {
+    nav_how:"How it works", nav_pricing:"Pricing", nav_about:"About", nav_open_app:"Open the app ↗",
+    hero_eyebrow:"AI-generated city routes",
+    hero_title:"Get lost with <em>a plan</em>",
+    hero_sub:"No tour guide. No group. Just a route that fits you — and the freedom to discover what comes your way.",
+    hero_cta:"✦ Start your adventure", scroll_label:"Scroll",
+    how_label:"How it works", how_title:"Three steps to <em>adventure</em>",
+    step1_title:"Tell us your situation", step1_text:"Enter your start location, choose your mode of transport — walking or cycling — and tell us how much time you have.",
+    step2_title:"Pick your theme", step2_text:"From history and art to local vibes or a surprise route — you set the tone of your adventure.",
+    step3_title:"Hit the road", step3_text:"You get a unique route with remarkable stops. Navigate via HERE WeGo or Google Maps.",
+    why_label:"Why Let's Get Lost", why_title:"Built for <em>real explorers</em>",
+    feat1_title:"Themed routes", feat1_text:"No generic tourist trails. Pick a theme and discover the city in a way that suits you.",
+    feat2_title:"Generated in seconds", feat2_text:"AI creates a unique tailored route. No account needed, no password.",
+    feat3_title:"Walking & cycling", feat3_text:"Routes matched to your pace and mode of transport, with realistic distances and time estimates.",
+    feat4_title:"Primarily European", feat4_text:"We deliberately chose European providers. For navigation we offer both HERE WeGo (EU) and Google Maps.",
+    pricing_label:"Pricing", pricing_title:"No subscription. <em>No hassle.</em>", plan_popular:"Popular",
+    plan_tier1_period:"Valid for 1 hour — one-time payment",
+    plan_tier1_f1:"Up to 2 routes", plan_tier1_f2:"Step-by-step navigation",
+    plan_tier1_f3:"Valid for 1 hour after payment", plan_tier1_f4:"No automatic renewal", plan_tier1_f5:"No hidden costs",
+    plan_cta_tier1:"Try it out →",
+    plan_tier2_period:"Valid for 24 hours — one-time payment",
+    plan_tier2_f1:"Up to 4 routes per hour", plan_tier2_f2:"Step-by-step navigation",
+    plan_tier2_f3:"Valid for 24 hours after payment", plan_tier2_f4:"No automatic renewal", plan_tier2_f5:"No hidden costs",
+    plan_cta_tier2:"Choose Discovery Day →",
+    plan_tier3_period:"Valid for 7 days — one-time payment",
+    plan_tier3_f1:"Up to 4 routes per hour", plan_tier3_f2:"Step-by-step navigation",
+    plan_tier3_f3:"Valid for 7 days after payment", plan_tier3_f4:"No automatic renewal", plan_tier3_f5:"No hidden costs", plan_tier3_f6:"Save up to 4 routes",
+    plan_cta_tier3:"Choose City Week →",
+    plan_tier4_period:"Valid for 30 days — one-time payment",
+    plan_tier4_f1:"Up to 4 routes per hour", plan_tier4_f2:"Step-by-step navigation",
+    plan_tier4_f3:"Valid for 30 days after payment", plan_tier4_f4:"No automatic renewal", plan_tier4_f5:"No hidden costs", plan_tier4_f6:"Save up to 4 routes",
+    plan_cta_tier4:"Choose Adventurous Month →",
+    eu_label:"Consciously European", eu_title:"Built on <em>EU technology</em>",
+    eu_text:"We deliberately chose European providers. Your data stays on European servers, payments go through a European payment provider, and the AI generating your routes is European. For navigation we offer both HERE WeGo (EU) and Google Maps — you choose.",
+    about_label:"About us", about_title:"A father and daughter who wondered: <em>what if getting lost was the point?</em>",
+    about_text:"What started as a simple question — is it even possible to build this? — turned into a journey of its own. We built Let's Get Lost because we wanted this app ourselves. One that doesn't point you to the obvious spots, but helps you taste a city. Let's Get Lost is part of AkerDrone.",
+    footer_pricing:"Pricing", footer_contact:"Contact", footer_privacy:"Privacy", footer_terms:"Terms"
+  },
+  de: {
+    nav_how:"Wie es funktioniert", nav_pricing:"Preise", nav_about:"Über uns", nav_open_app:"App öffnen ↗",
+    hero_eyebrow:"KI-generierte Stadtrouten",
+    hero_title:"Verlier dich <em>mit Plan</em>",
+    hero_sub:"Kein Reiseführer. Keine Gruppe. Nur eine Route, die zu dir passt — und die Freiheit zu entdecken, was dir begegnet.",
+    hero_cta:"✦ Starte dein Abenteuer", scroll_label:"Scroll",
+    how_label:"Wie es funktioniert", how_title:"In drei Schritten zum <em>Abenteuer</em>",
+    step1_title:"Erzähl uns deine Situation", step1_text:"Gib deinen Startort an, wähle dein Fortbewegungsmittel — zu Fuß oder mit dem Fahrrad — und sag uns, wie viel Zeit du hast.",
+    step2_title:"Wähle dein Thema", step2_text:"Von Geschichte und Kunst bis zu lokalem Flair oder einer Überraschungsroute — du bestimmst den Ton deines Abenteuers.",
+    step3_title:"Los geht's", step3_text:"Du bekommst eine einzigartige Route mit besonderen Stopps. Navigiere über HERE WeGo oder Google Maps.",
+    why_label:"Warum Let's Get Lost", why_title:"Gebaut für <em>echte Entdecker</em>",
+    feat1_title:"Thematische Routen", feat1_text:"Keine generischen Touristenrouten. Wähle ein Thema und entdecke die Stadt auf deine Art.",
+    feat2_title:"In Sekunden generiert", feat2_text:"KI erstellt eine einzigartige Route. Kein Konto erforderlich, kein Passwort.",
+    feat3_title:"Wandern & Radfahren", feat3_text:"Routen abgestimmt auf dein Tempo und Fortbewegungsmittel, mit realistischen Entfernungen und Zeitschätzungen.",
+    feat4_title:"Überwiegend Europäisch", feat4_text:"Wir haben uns bewusst für europäische Anbieter entschieden. Für die Navigation bieten wir sowohl HERE WeGo (EU) als auch Google Maps an.",
+    pricing_label:"Preise", pricing_title:"Kein Abo. <em>Kein Stress.</em>", plan_popular:"Beliebt",
+    plan_tier1_period:"1 Stunde gültig — Einmalzahlung",
+    plan_tier1_f1:"Bis zu 2 Routen", plan_tier1_f2:"Schritt-für-Schritt-Navigation",
+    plan_tier1_f3:"Gültig 1 Stunde nach Zahlung", plan_tier1_f4:"Keine automatische Verlängerung", plan_tier1_f5:"Keine versteckten Kosten",
+    plan_cta_tier1:"Ausprobieren →",
+    plan_tier2_period:"Gültig 24 Stunden — Einmalzahlung",
+    plan_tier2_f1:"Bis zu 4 Routen pro Stunde", plan_tier2_f2:"Schritt-für-Schritt-Navigation",
+    plan_tier2_f3:"Gültig 24 Stunden nach Zahlung", plan_tier2_f4:"Keine automatische Verlängerung", plan_tier2_f5:"Keine versteckten Kosten",
+    plan_cta_tier2:"Discovery Day wählen →",
+    plan_tier3_period:"Gültig 7 Tage — Einmalzahlung",
+    plan_tier3_f1:"Bis zu 4 Routen pro Stunde", plan_tier3_f2:"Schritt-für-Schritt-Navigation",
+    plan_tier3_f3:"Gültig 7 Tage nach Zahlung", plan_tier3_f4:"Keine automatische Verlängerung", plan_tier3_f5:"Keine versteckten Kosten", plan_tier3_f6:"Bis zu 4 Routen speichern",
+    plan_cta_tier3:"City Week wählen →",
+    plan_tier4_period:"Gültig 30 Tage — Einmalzahlung",
+    plan_tier4_f1:"Bis zu 4 Routen pro Stunde", plan_tier4_f2:"Schritt-für-Schritt-Navigation",
+    plan_tier4_f3:"Gültig 30 Tage nach Zahlung", plan_tier4_f4:"Keine automatische Verlängerung", plan_tier4_f5:"Keine versteckten Kosten", plan_tier4_f6:"Bis zu 4 Routen speichern",
+    plan_cta_tier4:"Adventurous Month wählen →",
+    eu_label:"Bewusst Europäisch", eu_title:"Gebaut auf <em>EU-Technologie</em>",
+    eu_text:"Wir haben uns bewusst für europäische Anbieter entschieden. Deine Daten bleiben auf europäischen Servern, Zahlungen laufen über einen europäischen Dienst und die KI ist europäisch. Für die Navigation bieten wir sowohl HERE WeGo (EU) als auch Google Maps an — du wählst.",
+    about_label:"Über uns", about_title:"Ein Vater und eine Tochter, die sich fragten: <em>was wäre, wenn das Verlaufen der Sinn ist?</em>",
+    about_text:"Was als eine einfache Frage begann — ist das überhaupt zu bauen? — wurde eine Reise für sich. Wir haben Let's Get Lost gebaut, weil wir diese App selbst wollten. Eine, die nicht die offensichtlichen Orte zeigt, sondern dir hilft, eine Stadt wirklich zu erleben. Let's Get Lost ist Teil von AkerDrone.",
+    footer_pricing:"Preise", footer_contact:"Kontakt", footer_privacy:"Datenschutz", footer_terms:"AGB"
+  }
+};
+
+function detectLang() {
+  const saved = localStorage.getItem('lgl_lang_marketing');
+  if (saved && T[saved]) return saved;
+  const browser = (navigator.language || 'nl').substring(0,2).toLowerCase();
+  return T[browser] ? browser : 'nl';
+}
+function setLang(lang) {
+  if (!T[lang]) return;
+  localStorage.setItem('lgl_lang_marketing', lang);
+  applyLang(lang);
+  updateAppLinks();
+}
+function applyLang(lang) {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key] !== undefined) el.textContent = t[key];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const key = el.getAttribute('data-i18n-html');
+    if (t[key] !== undefined) el.innerHTML = t[key];
+  });
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.toLowerCase() === lang);
+  });
+}
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), entry.target.dataset.delay || 0);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.step, .feature-item, .plan-card').forEach((el, i) => {
+  el.dataset.delay = (i % 4) * 100;
+  observer.observe(el);
+});
+
+const activeLang = detectLang();
+applyLang(activeLang);
+updateAppLinks();
+
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+});
+</script>
+</body>
+</html>

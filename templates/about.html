@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About — Let's Get Lost</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+</head>
+<body data-page-title="title_about">
+
+<header class="hero hero--compact">
+    <div class="hero-bg-text">✦</div>
+   <nav class="hero-nav">
+    <a href="/" class="hero-nav-link" data-i18n="nav_back_home">← Terug naar Let's Get Lost</a>
+    <div class="lang-dropdown" id="langDropdown">
+        <button class="lang-toggle" onclick="toggleLangDropdown()">
+            <span id="langCurrent">🌐</span> ▾
+        </button>
+        <div class="lang-menu" id="langMenu">
+            <button onclick="setLang('en')">🇬🇧 EN</button>
+            <button onclick="setLang('nl')">🇳🇱 NL</button>
+            <button onclick="setLang('de')">🇩🇪 DE</button>
+        </div>
+    </div>
+</nav>
+    <div class="hero-eyebrow" data-i18n="hero_eyebrow_about">Let's Get Lost</div>
+    <h1 data-i18n="hero_title_about">About</h1>
+    <p class="hero-sub" data-i18n="hero_sub_about">A father and daughter who wondered: what if getting lost was the point?</p>
+</header>
+
+<main class="main--medium">
+
+    <section>
+        <div class="section-title">
+            <h2 data-i18n="about_what_title">What is Let's Get Lost?</h2>
+            <div class="rule"></div>
+            <span class="num">01</span>
+        </div>
+        <p class="intro-text" data-i18n="about_what_text">
+            We built this site to make it easier to discover new places — with a guide that helps you wander with purpose.
+            You tell us where you are, how long you have, and what kind of adventure you're after.
+            We take care of the rest.
+        </p>
+    </section>
+
+    <section>
+        <div class="section-title">
+            <h2 data-i18n="about_how_title">How does it work?</h2>
+            <div class="rule"></div>
+            <span class="num">03</span>
+        </div>
+
+        <p class="intro-text" data-i18n="about_how_p1">Answer a few questions about your start location, travel time, and mode of transport — walking or cycling.</p>
+        <p class="intro-text" data-i18n="about_how_p2">Based on your answers, we generate a personalised route with stops along the way. You choose how long you want to get lost, and where you want to end up.</p>
+        <p class="intro-text" data-i18n-html="about_how_p3"><strong>Please keep using your own judgment.</strong> Be aware of traffic and your surroundings. All content is AI generated — there may be mistakes.</p>
+        <p class="intro-text" data-i18n="about_how_p4">Most importantly: enjoy the journey.</p>
+
+    </section>
+<section>
+        <div class="section-title">
+            <h2 data-i18n="about_install_title">Add to your home screen</h2>
+            <div class="rule"></div>
+            <span class="num">02</span>
+        </div>
+        <p class="intro-text" data-i18n="about_install_intro">
+            Use Let's Get Lost as an app on your phone — no app store needed. Just add it to your home screen.
+        </p>
+
+        <div class="install-grid">
+
+            <div class="install-col">
+                <div class="install-browser">
+                    <span class="install-icon">🤖</span>
+                    <strong>Samsung / Android</strong>
+                    <span class="install-tag">Chrome</span>
+                </div>
+                <ol class="install-steps" data-i18n-html="about_install_android"></ol>
+            </div>
+
+            <div class="install-col">
+                <div class="install-browser">
+                    <span class="install-icon">🍎</span>
+                    <strong>iPhone / iOS</strong>
+                    <span class="install-tag">Safari</span>
+                </div>
+                <ol class="install-steps" data-i18n-html="about_install_ios"></ol>
+            </div>
+
+            <div class="install-col">
+                <div class="install-browser">
+                    <span class="install-icon">🪟</span>
+                    <strong>Android &amp; iPhone</strong>
+                    <span class="install-tag">Edge</span>
+                </div>
+                <ol class="install-steps" data-i18n-html="about_install_edge"></ol>
+            </div>
+
+        </div>
+    </section>
+    <section>
+        <div class="section-title">
+            <h2 data-i18n="about_who_title">Who are we?</h2>
+            <div class="rule"></div>
+            <span class="num">04</span>
+        </div>
+        <p class="intro-text" data-i18n="about_who_lead">
+            A father and daughter who had an idea one day — and couldn't let it go.
+        </p>
+        <p class="intro-text" data-i18n-html="about_who_text">
+            What started as a simple question — <em>is it even possible to build this?</em> — turned into a journey of its own.
+        </p>
+    </section>
+
+    <section>
+        <div class="section-title">
+            <h2 data-i18n="about_contact_title">Contact</h2>
+            <div class="rule"></div>
+            <span class="num">05</span>
+        </div>
+        <p class="intro-text" data-i18n="about_contact_text">
+            Thank you for using our website. If you have feedback, a question, or just want to say hello —
+            we'd love to hear from you.
+        </p>
+        <a href="mailto:info@letsgetlost.fun" class="btn-primary">
+            <span>✦</span> info@letsgetlost.fun
+        </a>
+    </section>
+</main>
+
+<script src="{{ url_for('static', filename='lang.js') }}"></script>
+
+<footer class="page-footer">
+  <span class="footer-copy">© 2024–2026 Let's Get Lost</span>
+  <span class="page-footer__sep">·</span>
+  <span>KvK 98744348</span>
+  <span class="page-footer__sep">·</span>
+  <span>Droge Wijmersweg 5 010, 1693 HP Wervershoof</span>
+  <span class="page-footer__sep">·</span>
+  <a href="mailto:info@letsgetlost.fun">info@letsgetlost.fun</a>
+  <span class="page-footer__sep">·</span>
+  <a href="https://letsgetlost.fun/privacy" target="_blank" data-i18n="footer_privacy">Privacy</a>
+  <span class="page-footer__sep">·</span>
+  <a href="https://letsgetlost.fun/voorwaarden" target="_blank" data-i18n="footer_terms">Voorwaarden</a>
+    <span class="page-footer__sep">·</span>
+    <span class="page-footer__version">v{{ version }}</span>
+</footer>
+
+</body>
+</html>

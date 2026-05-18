@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prijzen — Let's Get Lost</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .status-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      border-radius: 6px;
+      margin-bottom: 1.5rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+    .status-banner--verlopen {
+      background: rgba(91, 141, 239, 0.09);
+      border-left: 3px solid #5B8DEF;
+      color: var(--ink, #1a1a2e);
+    }
+    .status-banner--verlopen .status-banner__icon { color: #5B8DEF; }
+    .status-banner--verlopen .status-banner__tekst strong { color: #5B8DEF; }
+
+    .status-banner--actief {
+      background: rgba(39, 174, 96, 0.08);
+      border-left: 3px solid #27AE60;
+      color: var(--ink, #1a1a2e);
+    }
+    .status-banner--actief .status-banner__icon { color: #27AE60; }
+    .status-banner--actief .status-banner__tekst strong { color: #27AE60; }
+
+    .status-banner__icon {
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .status-banner__tekst strong {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    /* ── Betaal-overlay ── */
+    #betaal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(10, 10, 20, 0.75);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    #betaal-overlay.actief {
+      display: flex;
+    }
+    .betaal-overlay__spinner {
+      width: 2.5rem;
+      height: 2.5rem;
+      border: 3px solid rgba(91, 141, 239, 0.3);
+      border-top-color: #5B8DEF;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .betaal-overlay__tekst {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: #fff;
+      letter-spacing: 0.03em;
+    }
+    .betaal-overlay__sub {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.04em;
+    }
+    .betaal-overlay__fout {
+      display: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      color: #ff6b6b;
+      background: rgba(255,107,107,0.1);
+      border: 1px solid rgba(255,107,107,0.3);
+      border-radius: 6px;
+      padding: 0.6rem 1rem;
+      margin-top: 0.5rem;
+      max-width: 280px;
+      text-align: center;
+    }
+
+    /* ── Legal checkbox ── */
+    .legal-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 1.4rem 0 0.4rem;
+      cursor: pointer;
+      font-size: .88rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .legal-check input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      accent-color: var(--copper);
+      cursor: pointer;
+    }
+    .legal-check a { color: var(--copper); text-decoration: none; }
+    .legal-check a:hover { color: var(--copper2); }
+    .legal-check:has(input:disabled) { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+
+    /* ── Feature tooltip ── */
+    .feature-tip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tip-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      font-size: .65rem;
+      font-style: normal;
+      opacity: .55;
+      cursor: pointer;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .tip-popup {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      background: var(--black, #0d0c0a);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px;
+      padding: 8px;
+      width: 200px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    }
+    .tip-popup img {
+      width: 100%;
+      border-radius: 4px;
+      display: block;
+    }
+    .tip-popup::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: rgba(255,255,255,.12);
+    }
+    .feature-tip:hover .tip-popup,
+    .feature-tip:focus-within .tip-popup { display: block; }
+
+    /* ── Page footer ── */
+    .page-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 1.5rem 1rem;
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+    .page-footer a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .page-footer a:hover { color: var(--ink); }
+    .page-footer__sep { color: var(--border); font-size: 0.7rem; }
+  </style>
+</head>
+<body data-page-title="title_betalen">
+
+<!-- Pagina-brede overlay — wordt actief zodra betaalknop wordt ingedrukt -->
+<div id="betaal-overlay" role="status" aria-live="polite">
+  <div class="betaal-overlay__spinner"></div>
+  <div class="betaal-overlay__tekst" data-i18n="overlay_verwerken">Redirecting to Mollie…</div>
+  <div class="betaal-overlay__sub" data-i18n="overlay_wacht">Please wait, do not press Back</div>
+  <div class="betaal-overlay__fout" id="betaal-overlay-fout"></div>
+</div>
+
+<header class="hero hero--compact">
+  <div class="hero-bg-text">✦</div>
+  <nav class="hero-nav">
+    <a href="/" class="hero-nav-link" data-i18n="nav_back_home">← Terug naar Let's Get Lost</a>
+        <div class="lang-dropdown" id="langDropdown">
+            <button class="lang-toggle" onclick="toggleLangDropdown()">
+                <span id="langCurrent">🌐</span> ▾
+            </button>
+            <div class="lang-menu" id="langMenu">
+                <button onclick="setLang('en')">🇬🇧 EN</button>
+                <button onclick="setLang('nl')">🇳🇱 NL</button>
+                <button onclick="setLang('de')">🇩🇪 DE</button>
+            </div>
+        </div>
+  </nav>
+  <div class="hero-eyebrow" data-i18n="hero_eyebrow_betalen">Choose your plan</div>
+  <h1 data-i18n="hero_title_betalen">Start your adventure</h1>
+  <p class="hero-sub" data-i18n="hero_sub_betalen">Try it out or go straight for the full month.</p>
+</header>
+
+<main class="main--medium">
+
+{% if abonnement_status == "actief" %}
+  <div class="status-banner status-banner--actief">
+    <span class="status-banner__icon">✓</span>
+    <span class="status-banner__tekst">
+      <span data-i18n="status_banner_actief_pre">You currently have a</span> <strong>{{ plan_naam }}</strong> <span data-i18n="status_banner_actief_suf">subscription, valid until</span> <strong>{{ actief_geldig_tot }}</strong> UTC.
+    </span>
+  </div>
+{% elif abonnement_status == "verlopen" %}
+  <div class="status-banner status-banner--verlopen">
+    <span class="status-banner__icon">↩</span>
+    <span class="status-banner__tekst">
+      <span data-i18n="status_banner_verlopen_welkom">Welcome back</span>{% if gebruiker_naam %} <strong>{{ gebruiker_naam }}</strong>{% endif %}<span data-i18n="status_banner_verlopen_msg">, your subscription expired on</span> <strong>{{ verlopen_op }}</strong><span data-i18n="status_banner_verlopen_cta"> — choose a new plan below.</span>
+    </span>
+  </div>
+{% elif toon_melding %}
+  <div class="melding-banner">
+    <p data-i18n="melding_geen_abonnement">Start a subscription to generate routes with Let's Get Lost.</p>
+  </div>
+{% endif %}
+
+  <div class="section-title">
+    <h2 data-i18n="section_subscription">Subscription</h2>
+    <div class="rule"></div>
+    <span class="num">01</span>
+  </div>
+
+  {% if fout %}
+  <div class="fout">{{ fout }}</div>
+  {% endif %}
+
+  {% if toon_checkbox %}
+  <label class="legal-check" id="termsLabel">
+    <input type="checkbox" id="termsCheck" {% if knoppen_disabled %}disabled{% endif %}>
+    <span data-i18n-html="legal_terms_check">Ik ga akkoord met de <a href="https://letsgetlost.fun/voorwaarden" target="_blank">algemene voorwaarden</a> en bevestig dat het herroepingsrecht vervalt zodra de route-generatie start (art.&nbsp;5).</span>
+  </label>
+  {% endif %}
+
+  <div class="pricing-grid">
+
+    {% for tier_id, p in products.items() %}
+    <div class="prijs-kaart {% if tier_id == 'tier4' %}prijs-kaart--featured{% endif %}">
+      <div class="prijs-header">
+        <div class="prijs-label">{{ p.naam }}</div>
+        <div class="prijs-bedrag"><sup>€</sup>{{ p.bedrag }}</div>
+        <div class="prijs-periode" data-i18n="plan_{{ tier_id }}_period"></div>
+      </div>
+      <div class="prijs-features">
+        <div class="feature"><div class="feature-dot"></div><span data-i18n="plan_{{ tier_id }}_f1"></span></div>
+        <div class="feature"><div class="feature-dot"></div><span data-i18n="plan_{{ tier_id }}_f2"></span></div>
+        <div class="feature"><div class="feature-dot"></div><span data-i18n="plan_{{ tier_id }}_f3"></span></div>
+        <div class="feature"><div class="feature-dot"></div><span data-i18n="plan_{{ tier_id }}_f4"></span></div>
+        <div class="feature"><div class="feature-dot"></div><span data-i18n="plan_{{ tier_id }}_f5"></span></div>
+        {% if tier_id in ['tier3', 'tier4'] %}
+        <div class="feature"><div class="feature-dot"></div>
+          <span class="feature-tip">
+            <span data-i18n="plan_{{ tier_id }}_f6"></span>
+            <i class="tip-icon" tabindex="0">i</i>
+            <span class="tip-popup">
+              <img src="{{ url_for('static', filename='mijn-routes-preview.png') }}" alt="Mijn routes">
+            </span>
+          </span>
+        </div>
+        {% endif %}
+      </div>
+      <form method="POST" action="/betalen/start">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="plan" value="{{ tier_id }}">
+        <button type="submit" class="btn-plan btn-plan--solid" {% if knoppen_disabled %}disabled title="Je hebt al actieve toegang"{% endif %}>
+          <span>✦</span><span data-i18n="btn_pay_mollie">Pay via Mollie</span>
+        </button>
+      </form>
+    </div>
+    {% endfor %}
+
+  </div>
+
+  <p class="mollie-note" data-i18n="mollie_note">Secure payment via Mollie — iDEAL, credit card and more</p>
+
+</main>
+
+<script src="{{ url_for('static', filename='lang.js') }}"></script>
+
+<script>
+(function () {
+  const overlay     = document.getElementById('betaal-overlay');
+  const overlayFout = document.getElementById('betaal-overlay-fout');
+  const termsCheck  = document.getElementById('termsCheck');
+  let bezig = false;
+
+  // ── Checkbox: knoppen aan/uit ─────────────────────────────────
+  function updateKnoppen() {
+    const akkoord = termsCheck ? termsCheck.checked : false;
+    document.querySelectorAll('.btn-plan').forEach(function (btn) {
+      // Server-disabled knoppen (actief abonnement) blijven altijd disabled
+      if (!btn.dataset.serverDisabled) {
+        btn.disabled = !akkoord;
+      }
+    });
+  }
+
+  // Bij laden: server-disabled knoppen markeren, overige uitschakelen tot akkoord
+  document.querySelectorAll('.btn-plan').forEach(function (btn) {
+    if (btn.disabled) {
+      btn.dataset.serverDisabled = '1'; // al disabled door Jinja — niet aanraken
+    } else if (termsCheck) {
+      btn.disabled = true; // wacht op checkbox
+    }
+  });
+
+  if (termsCheck) {
+    termsCheck.addEventListener('change', updateKnoppen);
+  }
+
+  // ── Betaal-overlay ────────────────────────────────────────────
+  function lockPagina() {
+    document.body.style.pointerEvents = 'none';
+    overlay.classList.add('actief');
+  }
+
+  function unlockPagina(foutmelding) {
+    document.body.style.pointerEvents = '';
+    if (foutmelding) {
+      overlayFout.textContent = foutmelding;
+      overlayFout.style.display = 'block';
+      setTimeout(function () {
+        overlay.classList.remove('actief');
+        overlayFout.style.display = 'none';
+        overlayFout.textContent = '';
+        bezig = false;
+      }, 3000);
+    } else {
+      overlay.classList.remove('actief');
+      bezig = false;
+    }
+  }
+
+  document.querySelectorAll('.prijs-kaart form').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      const btn = this.querySelector('button[type="submit"]');
+      if (btn.disabled) { e.preventDefault(); return; }
+      if (bezig) { e.preventDefault(); return; }
+      bezig = true;
+      lockPagina();
+      setTimeout(function () {
+        if (bezig) { unlockPagina('Something went wrong. Please try again.'); }
+      }, 15000);
+    });
+  });
+})();
+</script>
+<footer class="page-footer">
+  <span class="footer-copy">© 2024–2026 Let's Get Lost</span>
+  <span class="page-footer__sep">·</span>
+  <span>KvK 98744348</span>
+  <span class="page-footer__sep">·</span>
+  <span>Droge Wijmersweg 5 010, 1693 HP Wervershoof</span>
+  <span class="page-footer__sep">·</span>
+  <a href="mailto:info@letsgetlost.fun">info@letsgetlost.fun</a>
+  <span class="page-footer__sep">·</span>
+  <a href="https://letsgetlost.fun/privacy" target="_blank" data-i18n="footer_privacy">Privacy</a>
+  <span class="page-footer__sep">·</span>
+  <a href="https://letsgetlost.fun/voorwaarden" target="_blank" data-i18n="footer_terms">Voorwaarden</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enter code — Let's Get Lost</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20">
+</head>
+<body data-page-title="title_verify">
+
+<header class="hero hero--compact">
+  <div class="hero-bg-text">✦</div>
+  <nav class="hero-nav">
+    <a href="/" class="hero-nav-link" data-i18n="nav_back_home">← Terug naar Let's Get Lost</a>
+        <div class="lang-dropdown" id="langDropdown">
+            <button class="lang-toggle" onclick="toggleLangDropdown()">
+                <span id="langCurrent">🌐</span> ▾
+            </button>
+            <div class="lang-menu" id="langMenu">
+                <button onclick="setLang('en')">🇬🇧 EN</button>
+                <button onclick="setLang('nl')">🇳🇱 NL</button>
+                <button onclick="setLang('de')">🇩🇪 DE</button>
+            </div>
+        </div>
+  </nav>
+  <div class="hero-eyebrow" data-i18n="hero_eyebrow_verify">Verification</div>
+  <h1 data-i18n="hero_title_verify">Enter your code</h1>
+  <p class="hero-sub" data-i18n="hero_sub_verify">The 6-digit code from your email.</p>
+</header>
+
+<main class="main--narrow">
+  <div class="section-title">
+    <h2 data-i18n="section_verify">Login code</h2>
+    <div class="rule"></div>
+    <span class="num">01</span>
+  </div>
+
+  <p class="sub-text" data-i18n="verify_sent_to">Code sent to:</p>
+  <div class="email-badge">{{ email }}</div>
+
+  {% if error %}
+  <div class="fout">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label data-i18n="label_your_code">Your code</label>
+      <input
+        type="text"
+        name="code"
+        class="code-input"
+        maxlength="6"
+        inputmode="numeric"
+        pattern="[0-9]{6}"
+        placeholder="· · · · · ·"
+        autocomplete="one-time-code"
+        autofocus
+        required>
+    </div>
+    <button type="submit" class="btn-primary" id="submitBtn">
+      <span data-i18n="btn_verify">Log in</span>
+    </button>
+  </form>
+
+  <div class="tip">
+    <span data-i18n="verify_tip">💡 No email received? Check your spam folder.</span><br>
+    <a href="/login" data-i18n="verify_request_new">Request a new code →</a>
+  </div>
+</main>
+
+<script src="{{ url_for('static', filename='lang.js') }}"></script>
+<script>
+  document.querySelector('form').addEventListener('submit', function() {
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span data-i18n="btn_checking">Checking code…</span>';
+  });
+</script>
+<footer class="page-footer">
+  <span class="footer-copy">© 2024–2026 Let's Get Lost</span>
+  <span class="page-footer__sep">·</span>
+  <span>KvK 98744348</span>
+  <span class="page-footer__sep">·</span>
+  <span>Droge Wijmersweg 5 010, 1693 HP Wervershoof</span>
+  <span class="page-footer__sep">·</span>
+  <a href="mailto:info@letsgetlost.fun">info@letsgetlost.fun</a>
+  <span class="page-footer__sep">·</span>
+  <a href="https://letsgetlost.fun/privacy" target="_blank" data-i18n="footer_privacy">Privacy</a>
+  <span class="page-footer__sep">·</span>
+  <a href="https://letsgetlost.fun/voorwaarden" target="_blank" data-i18n="footer_terms">Voorwaarden</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,32 @@
+name: Deploy to PythonAnywhere
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy via SSH naar PythonAnywhere
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ssh.eu.pythonanywhere.com
+          username: LenD
+          key: ${{ secrets.PA_SSH_KEY }}
+          script: |
+            cd /home/LenD/LGL
+            git pull origin main
+            source /home/LenD/.virtualenvs/lgl_venv/bin/activate 2>/dev/null || true
+            pip install -r requirements.txt --quiet 2>/dev/null || true
+
+      - name: Herstart Flask via PythonAnywhere API
+        run: |
+          curl -s -X POST \
+            -H "Authorization: Token ${{ secrets.PA_API_TOKEN }}" \
+            https://eu.pythonanywhere.com/api/v0/user/LenD/webapps/www.letsgetlost.fun/reload/
